@@ -38,7 +38,7 @@ const contentMargin = computed(() => ({
 
 <template>
   <div
-    class="flex min-h-screen text-foreground overflow-x-hidden p-4 bg-surface-sunken"
+    class="flex min-h-screen text-foreground overflow-x-clip p-4 bg-surface-sunken"
   >
     <NavigationSidebar
       :sidebar="sidebar"
@@ -61,7 +61,7 @@ const contentMargin = computed(() => ({
     <div
       :class="contentMargin"
       class="flex-1 flex flex-col transition-all duration-300
-      overflow-x-hidden rounded-xl shadow-lg bg-background"
+      overflow-x-clip rounded-xl shadow-lg bg-background"
     >
       <header
         class="shadow-sm border-b flex-shrink-0 lg:hidden"
@@ -87,7 +87,7 @@ const contentMargin = computed(() => ({
 
       <main
         v-if="globalFiltersStore.isInitialized"
-        class="flex-1 flex flex-col overflow-x-hidden"
+        class="flex-1 flex flex-col overflow-x-clip"
       >
         <div class="flex-1 pb-4 px-4 sm:px-6 flex flex-col min-w-0">
           <AppTopbar />

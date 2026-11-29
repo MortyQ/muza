@@ -26,8 +26,16 @@ export const RouteNames = {
 
   // Root level
   INTEGRATIONS: "Integrations",
-  TABLE_DEMO: "TableDemo",
-  COMPONENTS_DEMO: "ComponentsDemo",
+
+  // Component guide
+  COMPONENTS_BASE: "ComponentsBase",
+  COMPONENTS_INPUTS: "ComponentsInputs",
+  COMPONENTS_FEEDBACK: "ComponentsFeedback",
+  COMPONENTS_LAYOUT: "ComponentsLayout",
+  COMPONENTS_OVERLAY: "ComponentsOverlay",
+  COMPONENTS_MEDIA: "ComponentsMedia",
+  COMPONENTS_NAVIGATION: "ComponentsNavigation",
+  COMPONENTS_TABLE: "ComponentsTable",
 } as const;
 
 export type RouteNames = (typeof RouteNames)[keyof typeof RouteNames];

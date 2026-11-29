@@ -1,0 +1,190 @@
+import type { Column, ExpandableRow } from "@muzakit/ui";
+
+export const salesColumns: Column<SalesRow>[] = [
+  { key: "region", label: "Region", width: "140px", fixed: "left", sortable: true },
+  { key: "product", label: "Product", width: "180px", sortable: true },
+  { key: "category", label: "Category", width: "140px", sortable: true },
+  { key: "units", label: "Units", width: "100px", align: "right", sortable: true, format: { number: { type: "default" } } },
+  { key: "revenue", label: "Revenue", width: "140px", align: "right", sortable: true, format: { currency: "USD" } },
+  {
+    key: "margin",
+    label: "Margin %",
+    width: "110px",
+    align: "right",
+    sortable: true,
+    format: { percentage: { decimals: 1 } },
+  },
+  { key: "growth", label: "Growth", width: "110px", align: "right", sortable: true, format: { percentage: { decimals: 1 } } },
+  { key: "status", label: "Status", width: "120px", align: "center", sortable: true },
+  { key: "channel", label: "Channel", width: "130px", sortable: true },
+  { key: "manager", label: "Manager", width: "160px", fixed: "right", sortable: true },
+];
+
+// Row shapes are declared: an `ExpandableRow` reads undeclared fields as `unknown`.
+export interface SalesRow extends ExpandableRow {
+  region: string
+  product: string
+  category: string
+  units: number
+  revenue: number
+  margin: number
+  growth: number
+  status: string
+  channel: string
+  manager: string
+}
+
+export const salesData: SalesRow[] = [
+  {
+    region: "North America",
+    product: "Pro Plan",
+    category: "SaaS",
+    units: 1240,
+    revenue: 186000,
+    margin: 0.68,
+    growth: 0.12,
+    status: "Active",
+    channel: "Direct",
+    manager: "Sarah Kim",
+  },
+  {
+    region: "Europe",
+    product: "Enterprise",
+    category: "SaaS",
+    units: 530,
+    revenue: 318000,
+    margin: 0.72,
+    growth: 0.08,
+    status: "Active",
+    channel: "Partner",
+    manager: "Tom Müller",
+  },
+  {
+    region: "Asia Pacific",
+    product: "Starter Plan",
+    category: "SaaS",
+    units: 2800,
+    revenue: 84000,
+    margin: 0.55,
+    growth: 0.24,
+    status: "Active",
+    channel: "Inbound",
+    manager: "Yuki Tanaka",
+  },
+  {
+    region: "North America",
+    product: "Consulting",
+    category: "Services",
+    units: 48,
+    revenue: 240000,
+    margin: 0.40,
+    growth: -0.03,
+    status: "Active",
+    channel: "Direct",
+    manager: "Sarah Kim",
+  },
+  {
+    region: "LATAM",
+    product: "Pro Plan",
+    category: "SaaS",
+    units: 620,
+    revenue: 93000,
+    margin: 0.62,
+    growth: 0.31,
+    status: "Active",
+    channel: "Inbound",
+    manager: "Carlos Vega",
+  },
+  {
+    region: "Europe",
+    product: "Support Add-on",
+    category: "Services",
+    units: 210,
+    revenue: 63000,
+    margin: 0.80,
+    growth: 0.05,
+    status: "Active",
+    channel: "Partner",
+    manager: "Tom Müller",
+  },
+  {
+    region: "Middle East",
+    product: "Enterprise",
+    category: "SaaS",
+    units: 90,
+    revenue: 54000,
+    margin: 0.69,
+    growth: 0.17,
+    status: "Pilot",
+    channel: "Direct",
+    manager: "Amir Hassan",
+  },
+  {
+    region: "Asia Pacific",
+    product: "Enterprise",
+    category: "SaaS",
+    units: 310,
+    revenue: 186000,
+    margin: 0.71,
+    growth: 0.19,
+    status: "Active",
+    channel: "Partner",
+    manager: "Yuki Tanaka",
+  },
+  {
+    region: "North America",
+    product: "API Access",
+    category: "Platform",
+    units: 750,
+    revenue: 112500,
+    margin: 0.85,
+    growth: 0.44,
+    status: "Active",
+    channel: "Self-serve",
+    manager: "Sarah Kim",
+  },
+  {
+    region: "Europe",
+    product: "Starter Plan",
+    category: "SaaS",
+    units: 1100,
+    revenue: 33000,
+    margin: 0.50,
+    growth: 0.06,
+    status: "Active",
+    channel: "Inbound",
+    manager: "Tom Müller",
+  },
+  {
+    region: "LATAM",
+    product: "Consulting",
+    category: "Services",
+    units: 22,
+    revenue: 110000,
+    margin: 0.38,
+    growth: -0.08,
+    status: "Inactive",
+    channel: "Direct",
+    manager: "Carlos Vega",
+  },
+  {
+    region: "Africa",
+    product: "Starter Plan",
+    category: "SaaS",
+    units: 340,
+    revenue: 10200,
+    margin: 0.45,
+    growth: 0.52,
+    status: "Pilot",
+    channel: "Inbound",
+    manager: "Amir Hassan",
+  },
+];
+
+export const salesTotal: Record<string, unknown> = {
+  region: "TOTAL",
+  units: salesData.reduce((s, r) => s + r.units, 0),
+  revenue: salesData.reduce((s, r) => s + r.revenue, 0),
+  margin: salesData.reduce((s, r) => s + r.margin, 0) / salesData.length,
+  growth: salesData.reduce((s, r) => s + r.growth, 0) / salesData.length,
+};
