@@ -21,10 +21,24 @@ import {
   VSkeleton,
   VStat,
   VTag,
+  VWorkspaceContext,
   type AccordionItem,
   type ListEditorItem,
+  type WorkspaceContextSection,
 } from "@muzakit/ui";
 import { formatCurrency } from "@muzakit/utils";
+
+import ActionMenuDemo from "./components-demo/ActionMenuDemo.vue";
+import BulkActionBarDemo from "./components-demo/BulkActionBarDemo.vue";
+import FieldAdditionsDemo from "./components-demo/FieldAdditionsDemo.vue";
+import FileCardDemo from "./components-demo/FileCardDemo.vue";
+import FilterBulkCopyDemo from "./components-demo/FilterBulkCopyDemo.vue";
+import LightboxDemo from "./components-demo/LightboxDemo.vue";
+import PageLoaderDemo from "./components-demo/PageLoaderDemo.vue";
+import SideDockDemo from "./components-demo/SideDockDemo.vue";
+import StepperDemo from "./components-demo/StepperDemo.vue";
+import TabDemo from "./components-demo/TabDemo.vue";
+import UnsavedChangesModalDemo from "./components-demo/UnsavedChangesModalDemo.vue";
 
 // ── VChip ────────────────────────────────────────────────────────────────
 const selectedChip = ref<string | null>("design");
@@ -85,6 +99,50 @@ const uploadError = ref("");
 
 // ── NavigationGuardModal ─────────────────────────────────────────────────
 const hasUnsavedChanges = ref(false);
+
+// ── VWorkspaceContext ────────────────────────────────────────────────────
+const WORKSPACE_SECTIONS: WorkspaceContextSection[] = [
+  {
+    id: "partnership",
+    heading: "Switch partnership",
+    caption: "Partnership",
+    variant: "switch",
+    primary: true,
+    items: [
+      { id: "seller", label: "Seller Central" },
+      { id: "vendor", label: "Vendor Central" },
+    ],
+  },
+  {
+    id: "admin",
+    heading: "Admin",
+    caption: "Admin tools",
+    variant: "link",
+    permission: "admin",
+    items: [
+      { id: "users", label: "Users and roles" },
+      { id: "billing", label: "Billing", permission: "billing" },
+    ],
+  },
+];
+
+const workspaceActiveId = ref<string>("seller");
+const workspaceCollapsed = ref(false);
+const workspaceIsAdmin = ref(true);
+const workspaceLog = ref("Nothing chosen yet");
+
+const canAccessWorkspace = (permission: string): boolean =>
+  permission === "admin" && workspaceIsAdmin.value;
+
+const logWorkspace = (event: string): void => {
+  workspaceLog.value = event;
+  console.info(`[VWorkspaceContext] ${event}`);
+};
+
+const onWorkspaceSelect = (sectionId: string, itemId: string): void => {
+  if (sectionId === "partnership") workspaceActiveId.value = itemId;
+  logWorkspace(`select: ${sectionId} / ${itemId}`);
+};
 </script>
 
 <template>
@@ -586,6 +644,68 @@ const hasUnsavedChanges = ref(false);
       </VScrollPanel>
     </section>
 
+    <!-- ── VWorkspaceContext ── -->
+    <section class="components-demo__section">
+      <h2 class="components-demo__title">
+        VWorkspaceContext
+      </h2>
+      <p class="components-demo__desc">
+        The sidebar's workspace and account menu, in the sectioned format: a switch section,
+        an admin link section gated by <code>canAccess</code> (its "Billing" entry needs a
+        permission the check never grants), a clickable head, and a menu that opens upwards.
+      </p>
+      <div class="components-demo__row">
+        <VButton
+          :text="workspaceCollapsed ? 'Collapsed rail' : 'Expanded'"
+          variant="secondary"
+          @click="workspaceCollapsed = !workspaceCollapsed"
+        />
+        <VButton
+          :text="workspaceIsAdmin ? 'Admin: granted' : 'Admin: denied'"
+          variant="secondary"
+          @click="workspaceIsAdmin = !workspaceIsAdmin"
+        />
+      </div>
+      <div
+        :class="{ 'components-demo__workspace--collapsed': workspaceCollapsed }"
+        class="components-demo__workspace"
+      >
+        <VWorkspaceContext
+          :active-id="workspaceActiveId"
+          :can-access="canAccessWorkspace"
+          :collapsed="workspaceCollapsed"
+          :sections="WORKSPACE_SECTIONS"
+          :user="{ name: 'Ada Lovelace', email: 'ada@example.com', role: 'Admin' }"
+          caption="Workspace"
+          head-clickable
+          placement="top-left"
+          @head-click="logWorkspace('head-click')"
+          @logout="logWorkspace('logout')"
+          @profile="logWorkspace('profile')"
+          @select="onWorkspaceSelect"
+          @switch="(id) => logWorkspace(`switch: ${id}`)"
+        />
+      </div>
+      <p class="components-demo__hint">
+        Last event: {{ workspaceLog }}
+      </p>
+    </section>
+
+    <!-- ── Sidebar route matching ── -->
+    <section class="components-demo__section">
+      <h2 class="components-demo__title">
+        Sidebar route matching
+      </h2>
+      <p class="components-demo__desc">
+        A nav item can stay lit on routes it does not point at. <code>matchNested</code> keeps
+        it active on any route nested under its named route (a details page or a tab);
+        <code>activeOn</code> names extra routes, such as a sibling details page. An exact match
+        wins, then <code>matchNested</code>, then <code>activeOn</code>. This dashboard builds its
+        menu from route meta and has no nested route, so there is nothing to show live here; the
+        rules are the <code>ui-sidebar-navigation</code> OpenSpec capability.
+      </p>
+    </section>
+
     <!-- ── NavigationGuardModal ── -->
     <section class="components-demo__section">
       <h2 class="components-demo__title">
@@ -602,6 +722,128 @@ const hasUnsavedChanges = ref(false);
           @click="hasUnsavedChanges = !hasUnsavedChanges"
         />
       </div>
+    </section>
+
+    <!-- ── FieldAdditionsDemo ── -->
+    <section class="components-demo__section">
+      <h2 class="components-demo__title">
+        Field additions
+      </h2>
+      <p class="components-demo__desc">
+        Required markers, wrapping segments, accordion actions,
+        the drawer subheader, the modal description and avatar tones.
+      </p>
+      <FieldAdditionsDemo />
+    </section>
+
+    <!-- ── TabDemo ── -->
+    <section class="components-demo__section">
+      <h2 class="components-demo__title">
+        VTab — counts, route mode and keyboard
+      </h2>
+      <p class="components-demo__desc">
+        Arrow keys move focus; Enter or Space selects. Counts, late tabs and reset.
+      </p>
+      <TabDemo />
+    </section>
+
+    <!-- ── PageLoaderDemo ── -->
+    <section class="components-demo__section">
+      <h2 class="components-demo__title">
+        VPageLoader
+      </h2>
+      <p class="components-demo__desc">
+        A whole-page or in-box wait that holds back 150ms and hands its animation over.
+      </p>
+      <PageLoaderDemo />
+    </section>
+
+    <!-- ── StepperDemo ── -->
+    <section class="components-demo__section">
+      <h2 class="components-demo__title">
+        VStepper
+      </h2>
+      <p class="components-demo__desc">
+        Display mode, and navigation mode with v-model and a beforeNext guard.
+      </p>
+      <StepperDemo />
+    </section>
+
+    <!-- ── FilterBulkCopyDemo ── -->
+    <section class="components-demo__section">
+      <h2 class="components-demo__title">
+        VFilterPopover, VBulkInput, VCopyButton
+      </h2>
+      <p class="components-demo__desc">
+        Segmented filter groups, a single-or-list identifier field, and a copy button.
+      </p>
+      <FilterBulkCopyDemo />
+    </section>
+
+    <!-- ── ActionMenuDemo ── -->
+    <section class="components-demo__section">
+      <h2 class="components-demo__title">
+        VActionMenu
+      </h2>
+      <p class="components-demo__desc">
+        A keyboard-navigable action menu.
+      </p>
+      <ActionMenuDemo />
+    </section>
+
+    <!-- ── LightboxDemo ── -->
+    <section class="components-demo__section">
+      <h2 class="components-demo__title">
+        VLightbox
+      </h2>
+      <p class="components-demo__desc">
+        A full-size image or video preview.
+      </p>
+      <LightboxDemo />
+    </section>
+
+    <!-- ── BulkActionBarDemo ── -->
+    <section class="components-demo__section">
+      <h2 class="components-demo__title">
+        VBulkActionBar
+      </h2>
+      <p class="components-demo__desc">
+        A floating bar for a table selection.
+      </p>
+      <BulkActionBarDemo />
+    </section>
+
+    <!-- ── UnsavedChangesModalDemo ── -->
+    <section class="components-demo__section">
+      <h2 class="components-demo__title">
+        VUnsavedChangesModal
+      </h2>
+      <p class="components-demo__desc">
+        The controlled discard-changes dialog.
+      </p>
+      <UnsavedChangesModalDemo />
+    </section>
+
+    <!-- ── FileCardDemo ── -->
+    <section class="components-demo__section">
+      <h2 class="components-demo__title">
+        VFileCard and VFileTypeIcon
+      </h2>
+      <p class="components-demo__desc">
+        File and media tiles with previews, overlay actions, selection and a menu.
+      </p>
+      <FileCardDemo />
+    </section>
+
+    <!-- ── SideDockDemo ── -->
+    <section class="components-demo__section">
+      <h2 class="components-demo__title">
+        VSideDock
+      </h2>
+      <p class="components-demo__desc">
+        A non-modal panel docked to the right edge, collapsed to a strip.
+      </p>
+      <SideDockDemo />
     </section>
   </div>
 </template>
@@ -671,6 +913,19 @@ const hasUnsavedChanges = ref(false);
   display: flex;
   flex-direction: column;
   gap: var(--ui-space-2xs);
+}
+
+.components-demo__workspace {
+  width: 15rem;
+  padding: var(--ui-space-sm);
+  border: 1px solid var(--ui-border-subtle);
+  border-radius: var(--ui-radius-lg);
+  background-color: var(--ui-surface);
+}
+
+.components-demo__workspace--collapsed {
+  width: auto;
+  align-self: flex-start;
 }
 
 .components-demo__popover {
