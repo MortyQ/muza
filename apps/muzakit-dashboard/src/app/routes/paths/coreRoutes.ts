@@ -19,17 +19,13 @@ export default [
     },
   },
   {
-    path: "/analytics",
-    name: RouteNames.ANALYTICS,
-    component: () => import("@/pages/AnalyticsPage.vue"),
+    path: "/profile",
+    name: RouteNames.PROFILE,
+    component: () => import("@/pages/ProfilePage.vue"),
     meta: {
-      title: "Analytics",
-      menuIcon: "lucide:bar-chart-2",
-      showInMenu: true,
-      menuTitle: "Analytics",
-      menuOrder: 2,
-      permissions: ["read:analytics"],
+      title: "Profile",
+      showInMenu: false,
+      permissions: ["read:list"],
     },
   },
-
 ];

@@ -10,11 +10,21 @@ export type DocsCategory
     | "navigation"
     | "table";
 
+export interface DocsPageInfo {
+  id: string
+  title: string
+  intro: string
+  /** Ids of the sections (in `DOCS_SECTIONS[category]`) shown on this page, in order */
+  sections: string[]
+}
+
 export interface DocsCategoryInfo {
   id: DocsCategory
   title: string
   intro: string
   icon: string
+  /** A category with pages is a sidebar group of them instead of a single page */
+  pages?: DocsPageInfo[]
 }
 
 export interface DocsSection {

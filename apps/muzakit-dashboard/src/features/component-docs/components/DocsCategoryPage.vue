@@ -3,21 +3,32 @@ import { computed } from "vue";
 
 import { useActiveSection } from "../composables/useActiveSection";
 import { DOCS_CATEGORIES, DOCS_SECTIONS } from "../constants";
-import type { DocsCategory, DocsCategoryInfo, DocsSection as Section } from "../types";
+import type { DocsCategory, DocsCategoryInfo, DocsPageInfo, DocsSection as Section } from "../types";
 import { createAsyncDemo } from "../utils/createAsyncDemo";
 
 import DocsOnThisPage from "./DocsOnThisPage.vue";
 import DocsSection from "./DocsSection.vue";
 
-const { category } = defineProps<{
+const { category, page = undefined } = defineProps<{
   category: DocsCategory
+  /** Id of one of the category's pages; omitted for a category on a single page */
+  page?: string
 }>();
 
 const info = computed<DocsCategoryInfo | undefined>(
   () => DOCS_CATEGORIES.find(item => item.id === category),
 );
 
-const sections = computed<Section[]>(() => DOCS_SECTIONS[category]);
+const pageInfo = computed<DocsPageInfo | undefined>(
+  () => info.value?.pages?.find(item => item.id === page),
+);
+
+const sections = computed<Section[]>(() => {
+  const all = DOCS_SECTIONS[category];
+  const ids = pageInfo.value?.sections;
+  if (!ids) return all;
+  return ids.flatMap(id => all.filter(section => section.id === id));
+});
 
 const demos = computed(() => sections.value.map(section => ({
   section,
@@ -31,10 +42,10 @@ const { activeId, scrollToSection } = useActiveSection(() => sections.value.map(
   <div class="docs-page">
     <header class="docs-page__header">
       <h1 class="docs-page__title">
-        {{ info?.title }}
+        {{ pageInfo ? `${info?.title} · ${pageInfo.title}` : info?.title }}
       </h1>
       <p class="docs-page__intro">
-        {{ info?.intro }}
+        {{ pageInfo?.intro ?? info?.intro }}
       </p>
     </header>
 

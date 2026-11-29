@@ -8,7 +8,38 @@ export const DOCS_CATEGORIES: DocsCategoryInfo[] = [
   { id: "overlay", title: "Overlay", intro: "Popovers, dialogs and floating bars that sit above the page.", icon: "lucide:layers" },
   { id: "media", title: "Media", intro: "File and media tiles with previews.", icon: "lucide:image" },
   { id: "navigation", title: "Navigation", intro: "Workspace switching and how the sidebar decides what is active.", icon: "lucide:compass" },
-  { id: "table", title: "Table", intro: "VTable examples: columns, sorting, selection, expansion and loading.", icon: "lucide:table" },
+  {
+    id: "table",
+    title: "Table",
+    intro: "VTable examples: columns, sorting, selection, expansion and loading.",
+    icon: "lucide:table",
+    pages: [
+      {
+        id: "structure",
+        title: "Structure",
+        intro: "How columns are set up, sorted and fixed, and how rows nest.",
+        sections: ["column-setup", "two-level-expand", "three-level-expand"],
+      },
+      {
+        id: "selection",
+        title: "Selection",
+        intro: "Pinning, fullscreen, column picking and selecting rows across a hierarchy.",
+        sections: ["pinned-cross", "dependent-selection"],
+      },
+      {
+        id: "data",
+        title: "Data",
+        intro: "Loading states, refetching, page size, toolbar slots and tables that move together.",
+        sections: ["loading", "linked-tables"],
+      },
+      {
+        id: "layout",
+        title: "Layout",
+        intro: "Row height, filling the viewport, the toolbar search and the empty state.",
+        sections: ["row-height", "table-height", "toolbar-search", "empty-state"],
+      },
+    ],
+  },
 ];
 
 export const DOCS_SECTIONS: Record<DocsCategory, DocsSection[]> = {

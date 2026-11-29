@@ -29,7 +29,7 @@ const contextUser = computed<WorkspaceContextUser | null>(() => {
 });
 
 const goToProfile = (): void => {
-  router.push({ name: RouteNames.SETTINGS_PROFILE });
+  router.push({ name: RouteNames.PROFILE });
 };
 </script>
 
