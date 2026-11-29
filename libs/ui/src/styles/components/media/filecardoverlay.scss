@@ -1,0 +1,175 @@
+/* Controls over the thumbnail: the quick actions, the selection box and the lock mark. They sit
+   over a photo, so they read the media pair, the same in both themes. Pointer users see them on
+   hover, keyboard users on focus, touch users always. */
+
+.v-file-card__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-sm);
+  background-color: var(--ui-media-scrim);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity var(--ui-duration-fast) var(--ui-ease-out);
+  /* The scrim spans the whole thumbnail; it must not take the thumbnail's own click. */
+  pointer-events: none;
+}
+
+.v-file-card__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ui-control-h-md);
+  height: var(--ui-control-h-md);
+  border: 1px solid color-mix(in oklch, var(--ui-media-foreground) 15%, transparent);
+  border-radius: var(--ui-radius-lg);
+  background-color: color-mix(in oklch, var(--ui-media-foreground) 12%, transparent);
+  color: var(--ui-media-foreground);
+  cursor: pointer;
+  /* Not clickable while the overlay is faded out; turned on with it. */
+  pointer-events: none;
+  transition:
+    background-color var(--ui-duration-instant) var(--ui-ease-out),
+    transform var(--ui-duration-fast) var(--ui-ease-out);
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-media-foreground);
+    outline-offset: 2px;
+  }
+}
+
+/* Keyboard users reach the overlay through focus anywhere in the thumbnail. */
+.v-file-card__thumb:focus-within .v-file-card__overlay {
+  opacity: 1;
+}
+
+.v-file-card__thumb:focus-within .v-file-card__action {
+  pointer-events: auto;
+}
+
+.v-file-card__checkbox {
+  position: absolute;
+  z-index: 2; /* literal: above the overlay's scrim, which spans the thumbnail */
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 2.5rem; /* literal: a 40px hit area around an 18px box */
+  height: 2.5rem; /* literal: as above */
+  padding: var(--ui-space-md);
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--ui-duration-fast) var(--ui-ease-out);
+
+  /* A checked box stays visible after the pointer leaves. */
+  &--checked,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible .v-file-card__checkbox-box {
+    outline: 2px solid var(--ui-media-foreground);
+    outline-offset: 2px;
+  }
+}
+
+.v-file-card__checkbox-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem; /* literal: the box itself */
+  height: 1.125rem; /* literal: as above */
+  border: 2px solid var(--ui-media-foreground);
+  border-radius: var(--ui-radius-xs);
+  background-color: var(--ui-media-scrim);
+  color: var(--ui-primary-foreground);
+  transition:
+    background-color var(--ui-duration-instant) var(--ui-ease-out),
+    border-color var(--ui-duration-instant) var(--ui-ease-out),
+    transform var(--ui-duration-fast) var(--ui-ease-out);
+
+  .v-file-card__checkbox--checked & {
+    border-color: var(--ui-primary);
+    background-color: var(--ui-primary);
+  }
+
+  .v-file-card__checkbox:active & {
+    transform: scale(0.9);
+  }
+}
+
+.v-file-card__private {
+  position: absolute;
+  top: var(--ui-space-md);
+  right: var(--ui-space-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem; /* literal: a square mark around a 13px glyph */
+  height: 1.75rem; /* literal: as above */
+  border-radius: var(--ui-radius);
+  background-color: var(--ui-media-scrim);
+  color: var(--ui-media-foreground);
+  backdrop-filter: blur(12px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v-file-card__thumb:hover .v-file-card__overlay,
+  .v-file-card__thumb:hover .v-file-card__checkbox {
+    opacity: 1;
+  }
+
+  .v-file-card__thumb:hover .v-file-card__action {
+    pointer-events: auto;
+  }
+
+  .v-file-card__action:hover {
+    background-color: color-mix(in oklch, var(--ui-media-foreground) 24%, transparent);
+  }
+
+  .v-file-card__action--danger:hover {
+    background-color: color-mix(in oklch, var(--ui-danger) 60%, transparent);
+  }
+}
+
+/* No hover on touch: the actions sit in the bottom-left corner with no scrim, each on its own
+   chip, and the selection box is always there. */
+@media (hover: none), (pointer: coarse) {
+  .v-file-card__overlay {
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: var(--ui-space-md);
+    background-color: transparent;
+    backdrop-filter: none;
+    opacity: 1;
+  }
+
+  .v-file-card__action {
+    background-color: var(--ui-media-scrim);
+    pointer-events: auto;
+  }
+
+  .v-file-card__checkbox {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-file-card__action:active,
+  .v-file-card__checkbox:active .v-file-card__checkbox-box {
+    transform: none;
+  }
+}

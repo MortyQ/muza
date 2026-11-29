@@ -8,6 +8,7 @@ export {};
 declare module "vue" {
   export interface GlobalComponents {
     NavigationSidebar: typeof import("./components/navigation-sidebar/NavigationSidebar.vue").default
+    VWorkspaceContext: typeof import("./components/navigation-sidebar/components/workspace-context/VWorkspaceContext.vue").default
     VAvatar: typeof import("./components/base/VAvatar.vue").default
     VButton: typeof import("./components/base/VButton.vue").default
     VButtonGroup: typeof import("./components/base/VButtonGroup.vue").default
@@ -53,5 +54,18 @@ declare module "vue" {
     VListEditor: typeof import("./components/inputs/VListEditor.vue").default
     NavigationGuardModal: typeof import("./components/overlay/NavigationGuardModal.vue").default
     VTable: typeof import("./components/table/VTable.vue").default
+    VSideDock: typeof import("./components/layout/VSideDock.vue").default
+    VPageLoader: typeof import("./components/feedback/VPageLoader.vue").default
+    VStepper: typeof import("./components/feedback/VStepper.vue").default
+    VFilterPopover: typeof import("./components/inputs/VFilterPopover.vue").default
+    VBulkInput: typeof import("./components/inputs/VBulkInput.vue").default
+    VBulkInputEditor: typeof import("./components/inputs/VBulkInputEditor.vue").default
+    VCopyButton: typeof import("./components/base/VCopyButton.vue").default
+    VActionMenu: typeof import("./components/overlay/VActionMenu.vue").default
+    VLightbox: typeof import("./components/overlay/VLightbox.vue").default
+    VBulkActionBar: typeof import("./components/overlay/VBulkActionBar.vue").default
+    VUnsavedChangesModal: typeof import("./components/overlay/VUnsavedChangesModal.vue").default
+    VFileCard: typeof import("./components/media/VFileCard.vue").default
+    VFileTypeIcon: typeof import("./components/media/VFileTypeIcon.vue").default
   }
 }

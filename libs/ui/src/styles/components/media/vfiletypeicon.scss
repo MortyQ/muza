@@ -1,0 +1,39 @@
+/* A file's type at a glance. Families take the status and foreground tokens; there is no hue of
+   their own. Images take the accent: the owner's choice (design Decision 4). */
+
+.v-file-type-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--ui-foreground-muted);
+
+  &--document {
+    color: var(--ui-info);
+  }
+
+  &--spreadsheet {
+    color: var(--ui-success);
+  }
+
+  &--image {
+    color: var(--ui-primary);
+  }
+
+  &--video {
+    color: var(--ui-danger);
+  }
+
+  &--audio {
+    color: var(--ui-warning);
+  }
+
+  &--code,
+  &--script {
+    color: var(--ui-foreground-secondary);
+  }
+
+  &--archive,
+  &--data,
+  &--generic {
+    color: var(--ui-foreground-muted);
+  }
+}

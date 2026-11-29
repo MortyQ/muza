@@ -158,6 +158,8 @@ Nav         --ui-nav  -hover  -active  -border
 Text        --ui-foreground  -secondary  -muted  -subtle  -disabled  -inverted
 Border      --ui-border  -subtle  -strong  -focus
 Overlay     --ui-overlay   --ui-scrim
+Media       --ui-media-scrim  --ui-media-foreground
+            (controls over a photo or video; the same in both themes, 4.5:1 over white)
 Status      --ui-{success|warning|danger|info}  -hover  -foreground  -subtle  -muted
 Inputs      --ui-input-bg  --ui-input-border  --ui-input-placeholder
 Badge       --ui-badge-neutral-bg  --ui-badge-neutral-text
@@ -224,9 +226,10 @@ Everything else (hover tints, decorative icons, empty-state titles, group
 headings, secondary text buttons) takes foreground, muted or surface tokens.
 A hover changes the surface, never the accent.
 
-Three uses stand outside the roles on purpose: the sidebar's brand mark, the
-avatar palette (identity colour, tone 0 and 5), and the table's header and
-total-row gradients, which the owner chose to keep. `VTag`, `VChip`,
+Five uses stand outside the roles on purpose: the sidebar's brand mark, the
+avatar palette (identity colour, tone 0 and 5), the workspace tile palette
+(identity colour, `VWorkspaceContext`), the workspace trigger's tonal fill, and
+the table's header and total-row gradients, which the owner chose to keep. `VTag`, `VChip`,
 `VInfoNotice` and `VProgressBar` take the accent only through an explicit
 `primary` tone; `VInfoNotice` defaults to `info`.
 
@@ -238,7 +241,8 @@ focus); `vavatar`, `vbutton`, `vchip`, `vtag`, `vloader`, `vprogressbar`,
 `vtoaster`, `dragndrop`, `vcheckbox`, `vcomposer`, `vdatepicker`, `vfileupload`,
 `vinput`, `vlisteditor`, `vsegmentedcontrol` (the pill), `vselect`, `vselect-floating`, `vswitch`, `vaccordion`
 (focus), `vanimatedbackground` (brand backdrop), `vinfonotice` (tone), `vtab`,
-the sidebar partials, `vfloating` (selected item). Review a new use against
+the sidebar partials, `vfloating` (selected item), `vworkspacecontext`
+(tile palette, trigger tint, check, focus). Review a new use against
 this list; nothing checks it automatically.
 
 ### Nested corners: outer = inner + padding

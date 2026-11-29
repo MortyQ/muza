@@ -163,3 +163,53 @@ it("gives every colour token a fallback equal to its light-theme value", () => {
     .map(([name, fallback]) => `--${name}: ${fallback} ≠ ${THEMES.light[name]}`);
   expect(drift).toEqual([]);
 });
+
+/**
+ * The media pair sits over a photo, not over a theme surface, so it is checked
+ * against the worst photo there is: plain white. A translucent colour is
+ * composited the way the browser paints it, channel by channel in encoded
+ * sRGB, then measured.
+ */
+describe("media pair", () => {
+  const withAlpha = (value: string): { colour: Oklch, alpha: number } => {
+    const match = /^oklch\(([\d.]+)%\s+([\d.]+)\s+([\d.]+)\s*\/\s*([\d.]+)\)$/.exec(value);
+    if (!match) throw new Error(`not a translucent oklch() colour: ${value}`);
+    return {
+      colour: { l: Number(match[1]) / 100, c: Number(match[2]), h: Number(match[3]) },
+      alpha: Number(match[4]),
+    };
+  };
+
+  const linearRgb = ({ l, c, h }: Oklch): [number, number, number] => {
+    const a = c * Math.cos((h * Math.PI) / 180);
+    const b = c * Math.sin((h * Math.PI) / 180);
+    const lc = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const mc = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const sc = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    return [
+      clamp(4.0767416621 * lc - 3.3077115913 * mc + 0.2309699292 * sc),
+      clamp(-1.2684380046 * lc + 2.6097574011 * mc - 0.3413193965 * sc),
+      clamp(-0.0041960863 * lc - 0.7034186147 * mc + 1.707614701 * sc),
+    ];
+  };
+
+  const encode = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+  const decode = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+
+  const scrimOverWhite = (theme: keyof typeof THEMES): number => {
+    const { colour: scrim, alpha } = withAlpha(THEMES[theme]["media-scrim"] ?? "");
+    const [r, g, b] = linearRgb(scrim).map(v => decode(alpha * encode(v) + (1 - alpha)));
+    return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+  };
+
+  it.each(["light", "dark"] as const)("keeps --media-foreground at 4.5:1 on the scrim over white, %s", (theme) => {
+    const fg = luminance(colour(theme, "media-foreground"));
+    expect(contrast(fg, scrimOverWhite(theme))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("is the same pair in both themes", () => {
+    expect(THEMES.dark["media-scrim"]).toBe(THEMES.light["media-scrim"]);
+    expect(THEMES.dark["media-foreground"]).toBe(THEMES.light["media-foreground"]);
+  });
+});

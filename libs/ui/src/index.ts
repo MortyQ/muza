@@ -38,7 +38,43 @@ export { default as VModal } from "./components/overlay/VModal.vue";
 export {
   default as NavigationGuardModal, type NavigationGuardModalProps,
 } from "./components/overlay/NavigationGuardModal.vue";
-export { default as VTab } from "./components/layout/VTab.vue";
+export { default as VTab, type ITab, type TabSelectedPayload } from "./components/layout/VTab.vue";
+export { default as VSideDock } from "./components/layout/VSideDock.vue";
+export type {
+  SideDockIndicator, SideDockWidth, VSideDockProps,
+} from "./components/layout/VSideDock.types";
+export { default as VPageLoader, type PageLoaderPlacement } from "./components/feedback/VPageLoader.vue";
+export { default as VStepper } from "./components/feedback/VStepper.vue";
+export type {
+  StepperEmits, StepperNavScope, StepperProps, StepperSize, StepperSlots, StepperStatus,
+  StepperStep,
+} from "./components/feedback/VStepper.types";
+export { default as VFilterPopover } from "./components/inputs/VFilterPopover.vue";
+export type {
+  FilterKey, FilterOption, FilterPopoverGroup, FilterSlotProps, FilterValue,
+} from "./components/inputs/VFilterPopover.types";
+export { default as VBulkInput } from "./components/inputs/VBulkInput.vue";
+export { default as VBulkInputEditor } from "./components/inputs/VBulkInputEditor.vue";
+export {
+  DEFAULT_BULK_SEPARATORS, describeSeparators, hasBulkSeparator, parseBulkList, splitBulkList,
+  type BulkListSummary,
+} from "./components/inputs/VBulkInput.utils";
+export { default as VCopyButton } from "./components/base/VCopyButton.vue";
+export { default as VActionMenu } from "./components/overlay/VActionMenu.vue";
+export type {
+  ActionMenuItem, ActionMenuPlacement, ActionMenuVariant,
+} from "./components/overlay/VActionMenu.types";
+export { default as VLightbox } from "./components/overlay/VLightbox.vue";
+export { default as VBulkActionBar } from "./components/overlay/VBulkActionBar.vue";
+export {
+  default as VUnsavedChangesModal, type UnsavedChangesModalProps,
+} from "./components/overlay/VUnsavedChangesModal.vue";
+export { default as VFileCard } from "./components/media/VFileCard.vue";
+export { default as VFileTypeIcon } from "./components/media/VFileTypeIcon.vue";
+export type {
+  FileCardAction, FileCardActionVariant, FileCardKind, FileTypeTone,
+} from "./components/media/types";
+export { isFieldRequired } from "./utils/required";
 export {
   default as VAccordion, type AccordionItem, type AccordionVariant,
 } from "./components/layout/VAccordion.vue";
@@ -94,6 +130,15 @@ export {
 export { useLinkedTables } from "./components/table/composables/useLinkedTables";
 export { useTablePage, TABLE_PAGE_KEY } from "./components/table/composables/useTablePage";
 export { COLUMN_PICKER_TYPES } from "./components/table/constants";
+export { TABLE_FULLSCREEN_MODAL_ID } from "./components/table/composables/useTableFullScreen";
+
+// ── Table: page layout ──────────────────────────────────────────────────────
+export {
+  tableHeight,
+  TABLE_PAGINATION_HEIGHT,
+  TABLE_TOOLBAR_HEIGHT,
+  type TableHeightOptions,
+} from "./components/table/utils/tableHeight";
 
 // ── Table: storage ──────────────────────────────────────────────────────────
 export {
@@ -175,6 +220,7 @@ export {
   useSidebarState,
   useNavigation,
   buildMenuTree,
+  VWorkspaceContext,
 } from "./components/navigation-sidebar";
 export type {
   SidebarNavItem,
@@ -182,4 +228,10 @@ export type {
   SidebarInstance,
   SidebarRouteMeta,
   FlatMenuItem,
+  WorkspaceContextItem,
+  WorkspaceContextUser,
+  WorkspaceContextPlacement,
+  WorkspaceContextSection,
+  WorkspaceContextSectionItem,
+  WorkspaceContextSectionVariant,
 } from "./components/navigation-sidebar";

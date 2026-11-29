@@ -1,0 +1,25 @@
+/* One file as a tile: the thumbnail on top, the name and its facts below. The thumbnail's parts
+   are styled by their own components; this file holds the card and the thumbnail's frame. */
+
+.v-file-card {
+  overflow: hidden;
+
+  &--selected {
+    background-color: var(--ui-primary-subtle);
+    box-shadow: 0 0 0 2px var(--ui-primary); /* literal: a selection ring, not an elevation */
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--ui-border-strong);
+    }
+  }
+
+  &__thumb {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    background-color: var(--ui-surface-raised);
+  }
+}

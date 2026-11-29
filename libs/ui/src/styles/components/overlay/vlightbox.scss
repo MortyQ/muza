@@ -1,0 +1,193 @@
+/* One image or video at full size over the page. Everything here sits over media, so it reads
+   the media pair, which is the same in both themes. */
+
+.v-lightbox {
+  position: fixed;
+  z-index: var(--v-lightbox-z);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ui-space-xl);
+  background-color: var(--ui-media-scrim);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--ui-media-foreground);
+  outline: none;
+
+  &__content {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-xl);
+    max-width: 95vw;
+    max-height: 90vh;
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ui-space-lg);
+  }
+
+  &__frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 5rem; /* literal: room for the loader before the image has a size */
+    min-height: 5rem; /* literal: as above */
+  }
+
+  &__media {
+    display: block;
+    max-width: min(85vw, 75rem);
+    max-height: 85vh;
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow-lg);
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity var(--ui-duration-overlay) var(--ui-ease-out);
+
+    &--loaded {
+      opacity: 1;
+    }
+  }
+
+  &__loader {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: color-mix(in oklch, var(--ui-media-foreground) 60%, transparent);
+  }
+
+  &__error {
+    max-width: 40ch;
+    margin: 0;
+    font-size: var(--ui-text-base);
+    line-height: var(--ui-leading-base);
+    text-align: center;
+    color: var(--ui-media-foreground);
+  }
+
+  &__caption {
+    overflow: hidden;
+    max-width: 60ch;
+    margin: 0;
+    padding: 0 var(--ui-space-md);
+    font-size: var(--ui-text-base);
+    line-height: var(--ui-leading-base);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ui-media-foreground);
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: var(--ui-space-lg);
+  }
+
+  /* The consumer's buttons are slotted in, so they are styled through :slotted. */
+  &__actions :slotted(button),
+  &__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--ui-radius-lg);
+    background-color: color-mix(in oklch, var(--ui-media-foreground) 12%, transparent);
+    color: var(--ui-media-foreground);
+    cursor: pointer;
+    transition:
+      background-color var(--ui-duration-instant) var(--ui-ease-out),
+      transform var(--ui-duration-fast) var(--ui-ease-out);
+  }
+
+  &__actions :slotted(button) {
+    width: 4.5rem; /* literal: a thumb-sized target beside the media */
+    height: 4.5rem; /* literal: as above */
+  }
+
+  &__close {
+    position: fixed;
+    top: var(--ui-space-xl);
+    right: var(--ui-space-xl);
+    width: var(--ui-control-h);
+    height: var(--ui-control-h);
+  }
+
+  &__actions :slotted(button:active),
+  &__close:active {
+    transform: scale(0.95);
+  }
+
+  &__actions :slotted(button:focus-visible),
+  &__close:focus-visible {
+    outline: 2px solid var(--ui-media-foreground);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &__actions :slotted(button:hover),
+    &__close:hover {
+      background-color: color-mix(in oklch, var(--ui-media-foreground) 20%, transparent);
+    }
+
+    /* A slotted button names its tone in `data-variant`, e.g. an amber Edit. */
+    &__actions :slotted(button[data-variant="primary"]:hover) {
+      background-color: color-mix(in oklch, var(--ui-primary) 35%, transparent);
+    }
+
+    &__actions :slotted(button[data-variant="warning"]:hover) {
+      background-color: color-mix(in oklch, var(--ui-warning) 35%, transparent);
+    }
+
+    &__actions :slotted(button[data-variant="danger"]:hover) {
+      background-color: color-mix(in oklch, var(--ui-danger) 35%, transparent);
+    }
+  }
+}
+
+/* Centred, not anchored to a trigger, so it scales from its own centre (a modal's rule). */
+.v-lightbox-enter-active {
+  transition: opacity var(--ui-duration-overlay) var(--ui-ease-out);
+
+  .v-lightbox__content {
+    transition: transform var(--ui-duration-overlay) var(--ui-ease-out);
+  }
+}
+
+.v-lightbox-leave-active {
+  transition: opacity var(--ui-duration-fast) var(--ui-ease-out);
+
+  .v-lightbox__content {
+    transition: transform var(--ui-duration-fast) var(--ui-ease-out);
+  }
+}
+
+.v-lightbox-enter-from,
+.v-lightbox-leave-to {
+  opacity: 0;
+
+  .v-lightbox__content {
+    transform: scale(0.95);
+  }
+}
+
+/* Reduced motion: no scale and no press, the fades stay. */
+@media (prefers-reduced-motion: reduce) {
+  .v-lightbox-enter-from .v-lightbox__content,
+  .v-lightbox-leave-to .v-lightbox__content {
+    transform: none;
+  }
+
+  .v-lightbox__actions :slotted(button:active),
+  .v-lightbox__close:active {
+    transform: none;
+  }
+}

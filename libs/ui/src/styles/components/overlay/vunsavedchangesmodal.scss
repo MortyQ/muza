@@ -1,0 +1,165 @@
+/* The prompt before discarding unsaved work. NavigationGuardModal renders through it. */
+.v-unsaved-changes {
+  &__backdrop {
+    position: fixed;
+    z-index: var(--v-unsaved-changes-z);
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--ui-overlay);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  &__card {
+    display: flex;
+    overflow: hidden;
+    width: 100%;
+    max-width: 24rem;
+    margin: 0 var(--ui-space-xl);
+    border: 1px solid color-mix(in oklch, var(--ui-border) 50%, transparent);
+    border-radius: var(--ui-radius-xl);
+    background-color: var(--ui-surface-overlay);
+    box-shadow: var(--ui-shadow-lg);
+    backdrop-filter: blur(12px) saturate(120%);
+    -webkit-backdrop-filter: blur(12px) saturate(120%);
+  }
+
+  &__accent {
+    flex-shrink: 0;
+    width: 0.25rem;
+    background: linear-gradient(
+        to bottom,
+        var(--ui-warning) 0%,
+        color-mix(in oklch, var(--ui-warning) 60%, transparent) 60%,
+        color-mix(in oklch, var(--ui-warning) 10%, transparent) 100%
+    );
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--ui-space-xl);
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ui-space-lg);
+  }
+
+  &__badge {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-top: var(--ui-space-2xs);
+    border: 1px solid var(--ui-warning-muted);
+    border-radius: var(--ui-radius-full);
+    background-color: var(--ui-warning-subtle);
+    color: var(--ui-warning);
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    margin-bottom: var(--ui-space-xs);
+    font-size: var(--ui-text-base);
+    font-weight: var(--ui-weight-strong);
+    line-height: 1.375;
+    color: var(--ui-foreground);
+  }
+
+  &__description {
+    font-size: var(--ui-text-base);
+    line-height: 1.625;
+    color: var(--ui-foreground-secondary);
+  }
+
+  &__close {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: calc(-1 * var(--ui-space-2xs));
+    margin-right: calc(-1 * var(--ui-space-xs));
+    border: 0;
+    border-radius: var(--ui-radius);
+    background-color: transparent;
+    color: var(--ui-foreground-secondary);
+    cursor: pointer;
+    transition:
+      background-color var(--ui-duration-instant) var(--ui-ease-out),
+      color var(--ui-duration-instant) var(--ui-ease-out);
+
+    &:focus-visible {
+      outline: 2px solid var(--ui-ring);
+      outline-offset: 2px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: var(--ui-surface-hover);
+        color: var(--ui-foreground);
+      }
+    }
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--ui-space-md);
+    margin-top: var(--ui-space-xl);
+    padding-top: var(--ui-space-xl);
+    border-top: 1px solid var(--ui-border-subtle);
+  }
+}
+
+.v-unsaved-changes-fade-enter-active {
+  transition: opacity var(--ui-duration-overlay) var(--ui-ease-out);
+}
+
+.v-unsaved-changes-fade-leave-active {
+  transition: opacity var(--ui-duration-fast) var(--ui-ease-out);
+}
+
+.v-unsaved-changes-fade-enter-from,
+.v-unsaved-changes-fade-leave-to {
+  opacity: 0;
+}
+
+.v-unsaved-changes-pop-enter-active {
+  transition:
+    opacity var(--ui-duration-overlay) var(--ui-ease-out),
+    transform var(--ui-duration-overlay) var(--ui-ease-out);
+}
+
+.v-unsaved-changes-pop-leave-active {
+  transition:
+    opacity var(--ui-duration-fast) var(--ui-ease-out),
+    transform var(--ui-duration-fast) var(--ui-ease-out);
+}
+
+.v-unsaved-changes-pop-enter-from,
+.v-unsaved-changes-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.95) translateY(-0.5rem);
+}
+
+/* Reduced motion: state changes land instantly, colour and opacity still ease. */
+@media (prefers-reduced-motion: reduce) {
+  .v-unsaved-changes-pop-enter-from,
+  .v-unsaved-changes-pop-leave-to {
+    transform: none;
+  }
+}

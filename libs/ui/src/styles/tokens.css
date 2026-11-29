@@ -81,6 +81,10 @@
     --ui-overlay: var(--overlay, oklch(0% 0 0 / 0.5));
     --ui-scrim: var(--scrim, oklch(0% 0 0 / 0.25));
 
+    /* Media — over a photo or video, identical in both themes (VFileCard, VLightbox). */
+    --ui-media-scrim: var(--media-scrim, oklch(20.8% 0.042 265.755 / 0.65));
+    --ui-media-foreground: var(--media-foreground, oklch(98.4% 0.003 247.858));
+
     /* ╔══════════════════════════════════════════════════════════╗
        ║  STATUS COLORS (each: base / hover / fg / subtle / muted)║
        ╚══════════════════════════════════════════════════════════╝ */

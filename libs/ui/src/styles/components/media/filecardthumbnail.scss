@@ -1,0 +1,142 @@
+/* The thumbnail button and what it shows: an image over its blurred placeholder, a video poster
+   with a play glyph, or the type icon. Marks over the media read the media pair. */
+
+.v-file-card__open {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-ring);
+    outline-offset: -2px;
+  }
+}
+
+/* Scales every image layer together on hover. */
+.v-file-card__media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: transform var(--ui-duration-overlay) var(--ui-ease-out);
+}
+
+.v-file-card__blur,
+.v-file-card__img,
+.v-file-card__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The low-res copy under the full image; overscaled so the blur's soft edge stays hidden. */
+.v-file-card__blur {
+  filter: blur(12px);
+  transform: scale(1.1);
+}
+
+.v-file-card__skeleton {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.v-file-card__img {
+  opacity: 0;
+  transition: opacity var(--ui-duration-overlay) var(--ui-ease-out);
+
+  &--loaded {
+    opacity: 1;
+  }
+}
+
+.v-file-card__play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.v-file-card__play-glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem; /* literal: the play disc, sized to its glyph */
+  height: 2.25rem; /* literal: as above */
+  border-radius: var(--ui-radius-full);
+  background-color: var(--ui-media-scrim);
+  color: var(--ui-media-foreground);
+  backdrop-filter: blur(4px);
+  transition: transform var(--ui-duration-fast) var(--ui-ease-out);
+}
+
+.v-file-card__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Something in flight (a download): shades the thumbnail and never takes a click. */
+.v-file-card__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: color-mix(in oklch, var(--ui-surface) 70%, transparent);
+  pointer-events: none;
+}
+
+.v-file-card__chip {
+  position: absolute;
+  right: var(--ui-space-md);
+  bottom: var(--ui-space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2xs);
+  padding: var(--ui-space-2xs) var(--ui-space-sm);
+  border-radius: var(--ui-radius);
+  background-color: var(--ui-media-scrim);
+  color: var(--ui-media-foreground);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-strong);
+  line-height: var(--ui-leading-xs);
+  letter-spacing: var(--ui-tracking-caps);
+  text-transform: uppercase;
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v-file-card__thumb:hover .v-file-card__media {
+    transform: scale(1.04);
+  }
+
+  .v-file-card__thumb:hover .v-file-card__play-glyph {
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-file-card__media,
+  .v-file-card__play-glyph {
+    transition: none;
+  }
+
+  .v-file-card__thumb:hover .v-file-card__media,
+  .v-file-card__thumb:hover .v-file-card__play-glyph {
+    transform: none;
+  }
+}

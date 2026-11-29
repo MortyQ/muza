@@ -1,0 +1,80 @@
+/* The trigger is as wide as its content and never wider than its container. Only the summary
+   truncates; the icon, the label and the count stay whole. */
+.v-filter-popover {
+  flex: none;
+  max-width: 100%;
+
+  :deep(.v-floating-trigger) {
+    max-width: 100%;
+  }
+}
+
+.v-filter-popover__trigger {
+  max-width: 100%;
+
+  /* VButton centres its label and gives it no `min-width: 0`, so a long summary could not shrink
+     and would overflow both sides of the button. */
+  :deep(.v-button__label) {
+    min-width: 0;
+    gap: var(--ui-space-sm);
+    flex-wrap: nowrap;
+  }
+}
+
+.v-filter-popover__label {
+  flex: none;
+}
+
+.v-filter-popover__summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ui-foreground-secondary);
+}
+
+/* What is applied is a selected state, which is one of the accent's roles. */
+.v-filter-popover__count {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 1.125rem; /* literal: a badge sized to one tabular digit, not a control */
+  height: 1.125rem; /* literal: as min-width */
+  padding: 0 var(--ui-space-xs);
+  border-radius: var(--ui-radius-full);
+  background-color: var(--ui-primary);
+  color: var(--ui-primary-foreground);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.v-filter-popover__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-lg);
+}
+
+.v-filter-popover__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+  padding-bottom: var(--ui-space-lg);
+  border-bottom: 1px solid var(--ui-border-subtle);
+}
+
+.v-filter-popover__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-sm);
+}
+
+.v-filter-popover__title {
+  margin: 0;
+  color: var(--ui-foreground-secondary);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-medium);
+  line-height: var(--ui-leading-xs);
+  letter-spacing: var(--ui-tracking-caps);
+  text-transform: uppercase;
+}

@@ -1,0 +1,63 @@
+.v-bulk-input {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+}
+
+.v-bulk-input__field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The list state wears the field's chrome — height, border, surface, corner — so swapping one for
+   the other does not move anything in a toolbar row. */
+.v-bulk-input__chip-field {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--ui-control-h);
+  align-items: center;
+  gap: var(--ui-space-md);
+  overflow: hidden;
+  padding: 0 var(--ui-space-md);
+  border: 1px solid var(--ui-input-border);
+  border-inline-end: 0;
+  border-start-start-radius: var(--ui-radius-lg);
+  border-end-start-radius: var(--ui-radius-lg);
+  background-color: var(--ui-input-bg);
+  cursor: pointer;
+  /* Colour only: a transform or a size change on a field in a toolbar reads as layout. */
+  transition: background-color var(--ui-duration-instant) var(--ui-ease-out);
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-ring);
+    outline-offset: 1px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: var(--ui-surface-hover);
+    }
+  }
+}
+
+.v-bulk-input__icon {
+  flex: none;
+  color: var(--ui-foreground-muted);
+}
+
+.v-bulk-input__floating {
+  flex: none;
+  /* The button shares the field's end border instead of doubling it. */
+  margin-inline-start: -1px;
+}
+
+/* Doubled class: it has to beat VButton's own radius, declared at the same weight. */
+.v-bulk-input__button.v-button {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
