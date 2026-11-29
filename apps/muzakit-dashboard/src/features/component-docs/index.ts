@@ -1,3 +1,3 @@
-export { default as DocsCategoryPage } from "./components/DocsCategoryPage.vue";
-export { DOCS_CATEGORIES } from "./constants";
-export type { DocsCategory, DocsCategoryInfo, DocsPageInfo } from "./types";
+export { default as DocsPageView } from "./components/DocsPageView.vue";
+export { DOCS_FAMILIES } from "./constants";
+export type { DocsFamily, DocsFamilyId, DocsPage } from "./types";

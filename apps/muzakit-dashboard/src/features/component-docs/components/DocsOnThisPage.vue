@@ -3,10 +3,10 @@ import { computed } from "vue";
 
 import { VSelect, type SelectOption } from "@muzakit/ui";
 
-import type { DocsSection } from "../types";
+import type { DocsOutlineEntry } from "../types";
 
-const { sections, activeId } = defineProps<{
-  sections: ReadonlyArray<Pick<DocsSection, "id" | "name">>
+const { entries, activeId } = defineProps<{
+  entries: ReadonlyArray<DocsOutlineEntry>
   activeId: string | null
 }>();
 
@@ -15,7 +15,10 @@ const emit = defineEmits<{
 }>();
 
 const options = computed<SelectOption[]>(() =>
-  sections.map(({ id, name }) => ({ label: name, value: id })));
+  entries.map(({ id, name, level = 0 }) => ({
+    label: level === 1 ? `– ${name}` : name,
+    value: id,
+  })));
 
 const selected = computed<SelectOption | null>(
   () => options.value.find(option => option.value === activeId) ?? null,
@@ -46,17 +49,20 @@ const onPick = (option: SelectOption | SelectOption[] | null): void => {
       </p>
       <ul class="docs-on-this-page__list">
         <li
-          v-for="section in sections"
-          :key="section.id"
+          v-for="entry in entries"
+          :key="entry.id"
         >
           <a
-            :aria-current="section.id === activeId ? 'location' : undefined"
-            :class="{ 'docs-on-this-page__link--active': section.id === activeId }"
-            :href="`#${section.id}`"
+            :aria-current="entry.id === activeId ? 'location' : undefined"
+            :class="{
+              'docs-on-this-page__link--active': entry.id === activeId,
+              'docs-on-this-page__link--nested': entry.level === 1,
+            }"
+            :href="`#${entry.id}`"
             class="docs-on-this-page__link"
-            @click.prevent="emit('select', section.id)"
+            @click.prevent="emit('select', entry.id)"
           >
-            {{ section.name }}
+            {{ entry.name }}
           </a>
         </li>
       </ul>
@@ -109,6 +115,10 @@ const onPick = (option: SelectOption | SelectOption[] | null): void => {
     outline: 2px solid var(--ui-ring); /* literal: focus ring width */
     outline-offset: -2px; /* literal: ring stays inside the rail */
   }
+}
+
+.docs-on-this-page__link--nested {
+  padding-left: var(--ui-space-2xl);
 }
 
 .docs-on-this-page__link--active {

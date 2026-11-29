@@ -1,19 +1,6 @@
 import type { RouteRecordRaw } from "vue-router";
 
-import { DOCS_CATEGORIES, DocsCategoryPage, type DocsCategory } from "@/features/component-docs";
-
-import { RouteNames } from "../types/names";
-
-const ROUTE_NAMES: Record<DocsCategory, string> = {
-  base: RouteNames.COMPONENTS_BASE,
-  inputs: RouteNames.COMPONENTS_INPUTS,
-  feedback: RouteNames.COMPONENTS_FEEDBACK,
-  layout: RouteNames.COMPONENTS_LAYOUT,
-  overlay: RouteNames.COMPONENTS_OVERLAY,
-  media: RouteNames.COMPONENTS_MEDIA,
-  navigation: RouteNames.COMPONENTS_NAVIGATION,
-  table: RouteNames.COMPONENTS_TABLE,
-};
+import { DOCS_FAMILIES, DocsPageView } from "@/features/component-docs";
 
 // The sidebar group takes the slot the two demo items held.
 const COMPONENTS_GROUP = {
@@ -22,55 +9,53 @@ const COMPONENTS_GROUP = {
   menuGroupOrder: 5,
 };
 
-const PAGE_ROUTE_NAMES: Record<string, string> = {
-  structure: RouteNames.COMPONENTS_TABLE_STRUCTURE,
-  selection: RouteNames.COMPONENTS_TABLE_SELECTION,
-  data: RouteNames.COMPONENTS_TABLE_DATA,
-  layout: RouteNames.COMPONENTS_TABLE_LAYOUT,
-};
+// Icons of the nested sidebar groups, by group label.
+const GROUP_ICONS: Record<string, string> = { Table: "lucide:table" };
 
-// Categories with pages become a third menu level: Components/<Category>.
-const pageRoutes: RouteRecordRaw[] = DOCS_CATEGORIES.flatMap(
-  ({ id, title, icon, pages = [] }, index) => pages.map((page, pageIndex) => ({
+const toPascal = (id: string): string =>
+  id.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join("");
+
+// Components/<Family>, and Components/<Family>/<Group> for pages that nest (Data → Table).
+const pageRoutes: RouteRecordRaw[] = DOCS_FAMILIES.flatMap(
+  ({ id, title, icon, pages }, familyIndex) => pages.map((page, pageIndex) => ({
     path: `/components/${id}/${page.id}`,
-    name: PAGE_ROUTE_NAMES[page.id],
-    component: DocsCategoryPage,
-    props: { category: id, page: page.id },
+    name: `Components${toPascal(id)}${toPascal(page.id)}`,
+    component: DocsPageView,
+    props: { family: id, page: page.id },
     meta: {
-      title: `Components · ${title} · ${page.title}`,
+      title: `Components · ${title} · ${page.group ? `${page.group} · ` : ""}${page.title}`,
       showInMenu: true,
       menuTitle: page.title,
+      // A group sorts first among its siblings: its pages are listed before the family's own.
       menuOrder: pageIndex + 1,
       ...COMPONENTS_GROUP,
-      menuGroup: `Components/${title}`,
-      menuGroupMeta: { [title]: { icon, order: index + 1 } },
+      menuGroup: page.group ? `Components/${title}/${page.group}` : `Components/${title}`,
+      menuGroupMeta: {
+        [title]: { icon, order: familyIndex + 1 },
+        ...(page.group ? { [page.group]: { icon: GROUP_ICONS[page.group], order: 0 } } : {}),
+      },
       permissions: ["read:list"],
     },
   })),
 );
 
-const categoryRoutes: RouteRecordRaw[] = DOCS_CATEGORIES
-  .filter(({ pages }) => !pages)
-  .map(({ id, title, icon }, index) => ({
-    path: `/components/${id}`,
-    name: ROUTE_NAMES[id],
-    component: DocsCategoryPage,
-    props: { category: id },
-    meta: {
-      title: `Components · ${title}`,
-      showInMenu: true,
-      menuTitle: title,
-      menuIcon: icon,
-      menuOrder: index + 1,
-      ...COMPONENTS_GROUP,
-      permissions: ["read:list"],
-    },
-  }));
-
+// Every URL the guide has ever had lands on the closest page of the regrouped one.
 const legacyRedirects: RouteRecordRaw[] = [
-  { path: "/components-demo", redirect: "/components/base" },
-  { path: "/components/table", name: RouteNames.COMPONENTS_TABLE, redirect: "/components/table/structure" },
-  { path: "/table-demo", redirect: "/components/table/structure" },
+  { path: "/components", redirect: "/components/actions/buttons" },
+  { path: "/components-demo", redirect: "/components/actions/buttons" },
+  { path: "/table-demo", redirect: "/components/data/table-structure" },
+  { path: "/components/base", redirect: "/components/display/tags-chips" },
+  { path: "/components/inputs", redirect: "/components/form-controls/text-input" },
+  { path: "/components/feedback", redirect: "/components/feedback/loaders" },
+  { path: "/components/layout", redirect: "/components/containers/card" },
+  { path: "/components/overlay", redirect: "/components/overlays/modal" },
+  { path: "/components/media", redirect: "/components/data/file-card" },
+  { path: "/components/navigation", redirect: "/components/navigation/sidebar" },
+  { path: "/components/table", redirect: "/components/data/table-structure" },
+  { path: "/components/table/structure", redirect: "/components/data/table-structure" },
+  { path: "/components/table/selection", redirect: "/components/data/table-selection" },
+  { path: "/components/table/data", redirect: "/components/data/table-data" },
+  { path: "/components/table/layout", redirect: "/components/data/table-layout" },
 ];
 
-export default [...categoryRoutes, ...pageRoutes, ...legacyRedirects];
+export default [...pageRoutes, ...legacyRedirects];
