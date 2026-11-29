@@ -1,3 +1,4 @@
+import { userEvent } from "@vitest/browser/context";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-vue";
 
@@ -103,5 +104,29 @@ describe.each(THEME_CASES)("VSelect chrome — %s theme", (theme) => {
     const style = getComputedStyle(fieldset);
     expect(style.borderTopWidth).toBe("2px");
     expect(style.borderTopColor).toBe(tokenAsColor("--ui-border-focus"));
+  });
+});
+
+/**
+ * vue-multiselect paints a disabled option `#ededed !important`, which survives into the dark
+ * theme as a light bar behind dimmed light text. The teleported list overrides it.
+ */
+describe.each(THEME_CASES)("VSelect disabled option — %s theme", (theme) => {
+  it("keeps the list's surface behind a disabled option", async () => {
+    await applyTheme(theme);
+    const screen = render(VSelect, {
+      props: {
+        options: [...OPTIONS, { label: "Target", value: "target", $isDisabled: true }],
+      },
+    });
+    await userEvent.click(screen.container.querySelector<HTMLElement>(".multiselect")!);
+
+    const list = document.body.querySelector<HTMLElement>(
+      ".multiselect__content-wrapper.v-ms-floating",
+    );
+    const option = list?.querySelector<HTMLElement>(".multiselect__option--disabled");
+    if (!list || !option) throw new Error("the list did not open with a disabled option");
+    expect(getComputedStyle(option).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    expect(getComputedStyle(list).backgroundColor).toBe(tokenAsColor("--ui-input-bg"));
   });
 });

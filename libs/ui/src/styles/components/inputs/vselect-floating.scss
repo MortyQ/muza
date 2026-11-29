@@ -128,6 +128,9 @@
 .multiselect__content-wrapper.v-ms-floating .multiselect__option.multiselect__option--disabled {
   cursor: not-allowed;
   opacity: 0.4;
+  /* vue-multiselect fills a disabled option with a light grey `!important` background that
+     leaves the dimmed text unreadable in the dark theme. The row shows the list's own surface. */
+  background: transparent !important;
 }
 
 /* ── Remove vue-multiselect's "Press enter to..." labels ────────────────── */

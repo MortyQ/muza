@@ -24,6 +24,7 @@ interface Placed {
 async function place(
   placement: string,
   position: Partial<Record<"top" | "left" | "right" | "bottom", string>>,
+  teleport = false,
 ): Promise<Placed> {
   await applyTheme("light");
 
@@ -33,7 +34,7 @@ async function place(
   document.body.appendChild(host);
 
   const screen = render(VFloating, {
-    props: { items: ITEMS, placement, teleport: false },
+    props: { items: ITEMS, placement, teleport },
     slots: { trigger: "<button style='width:120px;height:32px'>Open</button>" },
   });
   host.append(...Array.from(screen.container.childNodes));
@@ -43,7 +44,10 @@ async function place(
   await new Promise(resolve => requestAnimationFrame(() => resolve(null)));
   await new Promise(resolve => setTimeout(resolve, 50));
 
-  const contentEl = host.querySelector(".v-floating-content") as HTMLElement;
+  // Teleported content lives under body, outside the host.
+  const contentEl = (teleport
+    ? document.body.querySelector(".v-floating-content.v-floating--teleported")
+    : host.querySelector(".v-floating-content")) as HTMLElement;
   return {
     host,
     trigger: triggerEl.getBoundingClientRect(),
@@ -73,17 +77,15 @@ describe("VFloating placement", () => {
   });
 
   /**
-   * VFloating anchors to the trigger and stops there — it has no viewport
-   * clamping, and no flip: the source contains no reference to innerWidth or
-   * innerHeight at all. Near an edge the panel therefore runs off the page.
-   * VTooltip, by contrast, does pick an optimal placement and pads the edges.
-   *
-   * These two pin the behaviour as it stands so the gap is visible and a fix
-   * cannot land unnoticed. Whoever adds clamping should invert them.
+   * Teleported content is clamped horizontally with an 8px margin; the in-place (non-teleported)
+   * panel is positioned by CSS and is not. There is still no flip: near the bottom edge the panel
+   * runs off the page. That gap is pinned below so a fix cannot land unnoticed — whoever adds a
+   * flip should invert it.
    */
-  it("overflows the right edge rather than shifting back (known gap)", async () => {
-    const { content } = await place("bottom-left", { top: "100px", right: "4px" });
-    expect(content.right).toBeGreaterThan(window.innerWidth);
+  it("shifts teleported content back inside the right edge", async () => {
+    const { content } = await place("bottom-left", { top: "100px", right: "4px" }, true);
+    expect(content.width).toBeGreaterThan(0);
+    expect(Math.abs(content.right - (window.innerWidth - 8))).toBeLessThanOrEqual(1);
   });
 
   it("overflows the bottom edge rather than flipping above (known gap)", async () => {

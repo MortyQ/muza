@@ -59,12 +59,24 @@
   flex-shrink: 0;
 }
 
+.v-modal__heading {
+  min-width: 0;
+  flex: 1;
+}
+
 .v-modal__title {
   font-size: var(--ui-text-xl);
   font-weight: var(--ui-weight-strong);
   line-height: var(--ui-leading-xl);
   margin: 0;
   color: var(--ui-foreground);
+}
+
+.v-modal__description {
+  margin: var(--ui-space-2xs) 0 0;
+  font-size: var(--ui-text-base);
+  line-height: var(--ui-leading-base);
+  color: var(--ui-foreground-secondary);
 }
 
 /* ============================================

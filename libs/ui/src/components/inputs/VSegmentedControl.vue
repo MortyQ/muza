@@ -27,6 +27,7 @@ const {
   fullWidth = false,
   disabled = false,
   loading = false,
+  wrap = false,
 } = defineProps<{
   modelValue: T
   options: SegmentOption<T>[]
@@ -49,6 +50,11 @@ const {
    * nothing about what was clicked.
    */
   loading?: boolean
+  /**
+   * Segments wrap onto new rows instead of overflowing, like `flex-wrap`. The track grows to fit
+   * its rows, so use it where the height may change (a popover, a form), not in a fixed-height bar.
+   */
+  wrap?: boolean
 }>();
 
 const emit = defineEmits<{
@@ -62,6 +68,7 @@ const rootClass = computed(() => ({
   "v-segmented-control--full-width": fullWidth,
   "v-segmented-control--disabled": disabled,
   "v-segmented-control--loading": loading,
+  "v-segmented-control--wrap": wrap,
 }));
 
 const isPending = (option: SegmentOption<T>): boolean => loading && modelValue === option.value;
@@ -79,7 +86,9 @@ const getItemClass = (option: SegmentOption<T>) => ({
 const track = useTemplateRef<HTMLDivElement>("track");
 
 const pillX = ref(0);
+const pillY = ref(0);
 const pillWidth = ref(0);
+const pillHeight = ref(0);
 const hasSelection = ref(false);
 // Off until the pill has been placed once. Without it the first measurement
 // would animate too, and the pill would slide in from the track's left edge on
@@ -89,6 +98,8 @@ const isPillReady = ref(false);
 const pillStyle = computed(() => ({
   "--v-sc-pill-x": `${pillX.value}px`,
   "--v-sc-pill-w": `${pillWidth.value}px`,
+  "--v-sc-pill-y": `${pillY.value}px`,
+  "--v-sc-pill-h": `${pillHeight.value}px`,
 }));
 
 const placePill = (): void => {
@@ -103,11 +114,14 @@ const placePill = (): void => {
   // sits inside a VTooltip wrapper, and `offsetLeft` is relative to the nearest
   // positioned ancestor, which is not guaranteed to be the track. The pill is
   // absolutely positioned inside the track's padding box, hence `clientLeft` —
-  // the left border — coming off the delta.
+  // the left border — coming off the delta. The vertical pair is read only by a
+  // wrapping track, where the segment can sit on any row.
   const trackBox = el.getBoundingClientRect();
   const box = button.getBoundingClientRect();
   pillX.value = box.left - trackBox.left - el.clientLeft;
+  pillY.value = box.top - trackBox.top - el.clientTop;
   pillWidth.value = box.width;
+  pillHeight.value = box.height;
 };
 
 // `flush: "post"` so the measurement sees the DOM this change produced.

@@ -49,6 +49,21 @@ describe("VModal", () => {
       expect(w.find(".v-modal__title").text()).toBe("Confirm deletion");
     });
 
+    it("renders the description under the title and points aria-describedby at it", async () => {
+      const w = await modal({ title: "Delete", description: "This cannot be undone" }).open();
+      const description = w.find(".v-modal__description");
+      expect(description.text()).toBe("This cannot be undone");
+      expect(w.find(".v-modal__heading").element.lastElementChild).toBe(description.element);
+      expect(w.find("[role='dialog']").attributes("aria-describedby"))
+        .toBe(description.attributes("id"));
+    });
+
+    it("renders no description and no aria-describedby without one", async () => {
+      const w = await modal({ title: "Delete" }).open();
+      expect(w.find(".v-modal__description").exists()).toBe(false);
+      expect(w.find("[role='dialog']").attributes("aria-describedby")).toBeUndefined();
+    });
+
     it("keeps the header for the close button alone", async () => {
       const w = await modal().open();
       expect(w.find(".v-modal__header").exists()).toBe(true);

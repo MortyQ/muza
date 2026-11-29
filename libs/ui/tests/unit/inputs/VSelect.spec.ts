@@ -197,3 +197,23 @@ describe("VSelect labelling", () => {
     expect(w.find("[role='combobox']").attributes("aria-label")).toBe("Country");
   });
 });
+
+describe("VSelect required", () => {
+  it("draws an asterisk after the floating label, in the label and in the notch", () => {
+    const w = select({ name: "Country", required: true });
+    expect(w.find(".v-select__label").text()).toBe("Country*");
+    expect(w.find(".v-select__label .v-select__required").attributes("aria-hidden")).toBe("true");
+    expect(w.find(".v-select__legend .v-select__required").exists()).toBe(true);
+  });
+
+  it("announces the combobox as required", () => {
+    const w = select({ name: "Country", required: true });
+    expect(w.find("[role='combobox']").attributes("aria-required")).toBe("true");
+  });
+
+  it("draws nothing and announces nothing by default", () => {
+    const w = select({ name: "Country" });
+    expect(w.find(".v-select__required").exists()).toBe(false);
+    expect(w.find("[role='combobox']").attributes("aria-required")).toBeUndefined();
+  });
+});

@@ -209,3 +209,10 @@ describe("VSegmentedControl", () => {
     expect(w.emitted("update:modelValue")?.[0]).toEqual([2]);
   });
 });
+
+describe("VSegmentedControl wrap", () => {
+  it("adds the wrap modifier only with the prop", () => {
+    expect(control({ wrap: true }).classes()).toContain("v-segmented-control--wrap");
+    expect(control().classes()).not.toContain("v-segmented-control--wrap");
+  });
+});

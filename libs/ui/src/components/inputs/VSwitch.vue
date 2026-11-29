@@ -28,6 +28,17 @@ const model = defineModel<boolean>({ default: false });
 
 const generatedId = useId();
 const inputId = computed(() => id || generatedId);
+
+// The box is controlled by the model: a click asks for a value, and the box shows it only once
+// the model holds it. Vue re-patches `checked` only when the model changes, so a parent that
+// refuses the change would otherwise leave the box flipped and the next click asking for the
+// value already held.
+const onChange = (event: Event) => {
+  if (!(event.target instanceof HTMLInputElement)) return;
+
+  model.value = event.target.checked;
+  event.target.checked = model.value;
+};
 </script>
 
 <template>
@@ -44,7 +55,7 @@ const inputId = computed(() => id || generatedId);
         class="v-switch__input"
         type="checkbox"
         v-bind="$attrs"
-        @change="model = ($event.target as HTMLInputElement).checked"
+        @change="onChange"
       >
       <span
         :class="[

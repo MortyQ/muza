@@ -80,6 +80,7 @@ const handleKeydown = (event: KeyboardEvent) => {
           <!-- Header -->
           <div
             v-if="title || showCloseButton || $slots.header"
+            :class="{ 'v-drawer__header--with-sub': $slots.subheader }"
             class="v-drawer__header"
           >
             <slot name="header">
@@ -103,6 +104,15 @@ const handleKeydown = (event: KeyboardEvent) => {
                 :size="20"
               />
             </button>
+          </div>
+
+          <!-- Subheader: controls pinned under the title (a search, filters). The content
+               scrolls below it, and the header's divider moves under it. -->
+          <div
+            v-if="$slots.subheader"
+            class="v-drawer__subheader"
+          >
+            <slot name="subheader" />
           </div>
 
           <!-- Content -->

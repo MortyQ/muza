@@ -11,4 +11,9 @@ export interface FieldValidation {
   $pending: boolean
   $touch(): void
   $reset(): void
+  /**
+   * Vuelidate exposes every rule of a field as a key on its state, so a `required` rule appears
+   * here. Its presence is all a field reads: it draws the required marker (`isFieldRequired`).
+   */
+  required?: unknown
 }

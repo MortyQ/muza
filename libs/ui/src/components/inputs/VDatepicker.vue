@@ -1,11 +1,12 @@
 <script lang="ts" setup>
-import { computed, ref, useAttrs, useSlots, type Slots } from "vue";
+import { computed, ref, useAttrs, useSlots, useTemplateRef, watch, type Slots } from "vue";
 
 import { type ModelValue, type UIConfig, VueDatePicker } from "@vuepic/vue-datepicker";
 
 import "@vuepic/vue-datepicker/dist/main.css";
 
 import type { FieldValidation } from "../../types/validation";
+import { isFieldRequired } from "../../utils/required";
 import VIcon from "../base/VIcon.vue";
 
 defineOptions({
@@ -21,6 +22,7 @@ const {
   autoApply = true,
   clearable = false,
   width = undefined,
+  required = undefined,
 } = defineProps<{
   /** Label for the datepicker (wrapper UI) */
   name?: string
@@ -40,11 +42,18 @@ const {
   autoApply?: boolean
   clearable?: boolean
   width?: string
+  /**
+   * Marks the field required: an asterisk after the label and `aria-required` on the input.
+   * Left unset it is inferred from a `required` rule on `validation`; `false` hides it.
+   */
+  required?: boolean
 }>();
 
 const model = defineModel<ModelValue>();
 const slots: Slots = useSlots();
 const attrs = useAttrs();
+
+const container = useTemplateRef<HTMLElement>("container");
 
 // The menu takes focus off the input while it is open, so `:focus-within`
 // alone would drop the focused border the moment the calendar appears.
@@ -56,6 +65,13 @@ const hasValue = computed<boolean>(() =>
 
 const isDisabled = computed<boolean>(() => attrs.disabled === "" || attrs.disabled === true);
 
+// An inline calendar is part of the page, so only the popup menu goes to <body>.
+const isInline = computed<boolean>(() => attrs.inline !== undefined && attrs.inline !== false);
+
+const isRequired = computed<boolean>(() => isFieldRequired(required, validation));
+// The asterisk belongs to the label: without a `name` there is nothing to draw it after.
+const showRequiredMark = computed<boolean>(() => !!name && isRequired.value);
+
 // The library takes its element classes through `ui`. The old `*-class-name` props no longer
 // exist, and passed as attrs they landed on the root instead of the menu and the calendar.
 const uiClasses = computed<Partial<UIConfig>>(() => ({
@@ -63,6 +79,16 @@ const uiClasses = computed<Partial<UIConfig>>(() => ({
   calendar: "v-datepicker-calendar",
   input: validation?.$error ? ["v-datepicker-input", "v-datepicker-input-error"] : "v-datepicker-input",
 }));
+
+// The library renders the input itself and forwards no aria attribute of ours to it (its
+// `inputAttrs.required` sets the native attribute, which would also put the field under form
+// validation), so `aria-required` is set on the element once it is rendered.
+const syncAriaRequired = () => {
+  const input = container.value?.querySelector("input.dp--input");
+  if (!input) return;
+  if (isRequired.value) input.setAttribute("aria-required", "true");
+  else input.removeAttribute("aria-required");
+};
 
 // Slots with custom default implementations — do not pass-through
 const excludedSlots = [
@@ -75,6 +101,8 @@ const excludedSlots = [
   "clock-icon",
   "calendar-icon",
 ];
+
+watch([isRequired, container], syncAriaRequired, { flush: "post", immediate: true });
 </script>
 
 <template>
@@ -86,6 +114,7 @@ const excludedSlots = [
     <!-- Same notched outline as VInput and VSelect: the library's own border is
          turned off and this fieldset draws it, so the three read as one family. -->
     <div
+      ref="container"
       :class="{
         'v-datepicker-container--open': isOpen,
         'v-datepicker-container--filled': hasValue,
@@ -99,10 +128,17 @@ const excludedSlots = [
         v-if="name"
         class="v-datepicker-label"
       >
-        {{ name }}
+        {{ name }}<span
+          v-if="showRequiredMark"
+          aria-hidden="true"
+          class="v-datepicker-required"
+        >*</span>
       </span>
 
-      <!-- Datepicker — library props via $attrs -->
+      <!-- Datepicker — library props via $attrs. The library renders the menu in place unless
+           told to teleport, so an `overflow` ancestor (a modal body) clipped it: the menu goes
+           to <body>, and a consumer's own `teleport` still wins, being bound after it.
+           An inline calendar stays in place. -->
       <VueDatePicker
         v-model="model"
         :auto-apply="autoApply"
@@ -116,6 +152,7 @@ const excludedSlots = [
         :timezone="'UTC'"
         :ui="uiClasses"
         :week-start="0"
+        :teleport="isInline ? undefined : 'body'"
         v-bind="$attrs"
         @closed="isOpen = false"
         @open="isOpen = true"
@@ -294,7 +331,10 @@ const excludedSlots = [
           v-if="name"
           class="v-datepicker-legend"
         >
-          <span>{{ name }}</span>
+          <span>{{ name }}<span
+            v-if="showRequiredMark"
+            class="v-datepicker-required"
+          >*</span></span>
         </legend>
       </fieldset>
     </div>
@@ -321,6 +361,15 @@ const excludedSlots = [
     </transition>
   </div>
 </template>
+
+<!--
+  The menu is teleported to <body>, outside this component's scoped subtree, so its styles and
+  the --dp-* mapping it reads live in an unscoped sheet anchored on `.v-datepicker-menu`.
+  teleported: intentional exception to the one-scoped-block rule.
+-->
+<style lang="scss">
+@use "../../styles/components/inputs/vdatepicker-menu.scss";
+</style>
 
 <style lang="scss" scoped>
 @use "../../styles/components/inputs/vdatepicker.scss";

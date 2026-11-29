@@ -197,3 +197,80 @@ describe("VAccordion", () => {
     });
   });
 });
+
+describe("VAccordion header slots", () => {
+  it("toggles a VSwitch in #actions without opening the panel", async () => {
+    const { default: VSwitch } = await import("../../../src/components/inputs/VSwitch.vue");
+    const Host = defineComponent({
+      components: { VAccordion, VSwitch },
+      data: () => ({ items: ITEMS, open: [] as string[], on: false }),
+      template: `
+        <VAccordion v-model="open" :items="items">
+          <template #actions="{ item }">
+            <VSwitch v-if="item.id === 'shipping'" v-model="on" />
+          </template>
+        </VAccordion>`,
+    });
+    const w = mount(Host, { global: { stubs } });
+
+    const actions = w.findAll(".v-accordion__actions");
+    expect(actions).toHaveLength(3);
+    // Outside the toggle: the actions are not inside the header button.
+    expect(actions[0].element.closest("button.v-accordion__header")).toBeNull();
+
+    await actions[0].find("input").setValue(true);
+    expect(w.vm.on).toBe(true);
+    expect(w.vm.open).toEqual([]);
+    expect(w.findAll(".v-accordion__header")[0].attributes("aria-expanded")).toBe("false");
+  });
+
+  it("passes item, index and isOpen to #actions", () => {
+    const w = accordion(
+      { modelValue: ["returns"] },
+      { actions: `<template #actions="{ item, index, isOpen }">
+        <span class="probe">{{ item.id }}-{{ index }}-{{ isOpen }}</span>
+      </template>` },
+    );
+    expect(w.findAll(".probe").map(p => p.text()))
+      .toEqual(["shipping-0-false", "returns-1-true", "warranty-2-false"]);
+  });
+
+  it("renders no actions element and no layout modifier without the slot", () => {
+    const w = accordion();
+    expect(w.find(".v-accordion__actions").exists()).toBe(false);
+    expect(w.find(".v-accordion__head--with-actions").exists()).toBe(false);
+  });
+
+  it("marks the head for the actions layout only with the slot", () => {
+    const w = accordion({}, { actions: "<span />" });
+    expect(w.findAll(".v-accordion__head--with-actions")).toHaveLength(3);
+  });
+
+  it("replaces the title with #title and keeps the icon and the chevron", async () => {
+    const w = accordion({}, {
+      title: `<template #title="{ item, isOpen }">
+        <span class="custom-title">{{ item.title }}!{{ isOpen }}</span>
+      </template>`,
+    });
+    const first = headers(w)[0];
+    expect(first.find(".custom-title").text()).toBe("Shipping!false");
+    expect(first.find(".v-accordion__title").exists()).toBe(false);
+    expect(first.find(".v-accordion__subtitle").exists()).toBe(false);
+    expect(first.find(".v-accordion__leading-icon").exists()).toBe(true);
+    expect(first.find(".v-accordion__expand-icon").exists()).toBe(true);
+
+    await first.trigger("click");
+    expect(w.emitted("update:modelValue")?.[0]).toEqual([["shipping"]]);
+  });
+
+  it("lets header and header-<id> win over #title", () => {
+    const w = accordion({}, {
+      title: "<span class='custom-title'>T</span>",
+      header: "<span class='generic-header'>H</span>",
+      "header-returns": "<span class='specific-header'>R</span>",
+    });
+    expect(headers(w)[0].find(".generic-header").exists()).toBe(true);
+    expect(headers(w)[1].find(".specific-header").exists()).toBe(true);
+    expect(w.find(".custom-title").exists()).toBe(false);
+  });
+});

@@ -345,3 +345,59 @@ describe("VInput", () => {
     expect(w.attributes("data-testid")).toBeUndefined();
   });
 });
+
+describe("VInput required", () => {
+  const requiredRule = {
+    $error: false,
+    $errors: [],
+    $dirty: false,
+    $invalid: true,
+    $pending: false,
+    $touch: () => undefined,
+    $reset: () => undefined,
+    required: { $invalid: true },
+  };
+
+  it("draws an asterisk after the label, in the label and in the notch", () => {
+    const w = input({ name: "Email", required: true });
+    expect(w.find(".v-label").text()).toBe("Email*");
+    expect(w.find(".v-label .v-input-required").attributes("aria-hidden")).toBe("true");
+    expect(w.find(".v-legend .v-input-required").exists()).toBe(true);
+  });
+
+  it("announces itself as required", () => {
+    expect(field(input({ name: "Email", required: true })).attributes("aria-required"))
+      .toBe("true");
+  });
+
+  it("infers it from a required rule on the validation", () => {
+    const w = input({ name: "Email", validation: requiredRule });
+    expect(w.find(".v-input-required").exists()).toBe(true);
+    expect(field(w).attributes("aria-required")).toBe("true");
+  });
+
+  it("lets an explicit false hide it over a required rule", () => {
+    const w = input({ name: "Email", validation: requiredRule, required: false });
+    expect(w.find(".v-input-required").exists()).toBe(false);
+    expect(field(w).attributes("aria-required")).toBeUndefined();
+  });
+
+  it("draws nothing and announces nothing when not required", () => {
+    const w = input({ name: "Email" });
+    expect(w.find(".v-input-required").exists()).toBe(false);
+    expect(field(w).attributes("aria-required")).toBeUndefined();
+  });
+
+  it("still announces a required field that has no label to draw after", () => {
+    const w = input({ required: true, "aria-label": "Email" });
+    expect(w.find(".v-input-required").exists()).toBe(false);
+    expect(field(w).attributes("aria-required")).toBe("true");
+  });
+});
+
+describe("VInput attachedEnd", () => {
+  it("adds the modifier only with the prop", () => {
+    expect(input({ attachedEnd: true }).classes()).toContain("v-input--attached-end");
+    expect(input().classes()).not.toContain("v-input--attached-end");
+  });
+});

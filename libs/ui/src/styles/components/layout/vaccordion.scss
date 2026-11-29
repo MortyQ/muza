@@ -98,6 +98,31 @@
     }
   }
 
+  /* Layout-neutral unless `#actions` is passed: then the button and the actions
+     share one line, and only the button toggles the panel. */
+  &__head {
+    display: contents;
+
+    &--with-actions {
+      display: flex;
+      align-items: center;
+
+      .v-accordion__header {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+      }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--ui-space-md);
+    padding-right: var(--ui-control-px);
+  }
+
   &__header {
     display: flex;
     align-items: center;

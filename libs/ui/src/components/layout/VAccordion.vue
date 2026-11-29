@@ -86,54 +86,82 @@ const rootClass = computed(() => [
       }"
       class="v-accordion__panel"
     >
-      <button
-        :id="`${accordionId}-header-${item.id}`"
-        :aria-controls="`${accordionId}-content-${item.id}`"
-        :aria-expanded="isOpen(item.id)"
-        :disabled="item.disabled || disabled"
-        class="v-accordion__header"
-        type="button"
-        @click="toggleItem(item.id, item.disabled)"
+      <!-- `display: contents` unless `#actions` is passed, so without it the head adds no box. -->
+      <div
+        :class="{ 'v-accordion__head--with-actions': $slots.actions }"
+        class="v-accordion__head"
       >
-        <!-- eslint-disable-next-line vue/attribute-hyphenation -->
-        <slot
-          :index="index"
-          :is-open="isOpen(item.id)"
-          :item="item"
-          :name="`header-${item.id}`"
+        <button
+          :id="`${accordionId}-header-${item.id}`"
+          :aria-controls="`${accordionId}-content-${item.id}`"
+          :aria-expanded="isOpen(item.id)"
+          :disabled="item.disabled || disabled"
+          class="v-accordion__header"
+          type="button"
+          @click="toggleItem(item.id, item.disabled)"
         >
           <!-- eslint-disable-next-line vue/attribute-hyphenation -->
           <slot
             :index="index"
             :is-open="isOpen(item.id)"
             :item="item"
-            name="header"
+            :name="`header-${item.id}`"
           >
-            <VIcon
-              v-if="item.icon"
-              :icon="item.icon"
-              :size="16"
-              class="v-accordion__leading-icon"
-            />
+            <!-- eslint-disable-next-line vue/attribute-hyphenation -->
+            <slot
+              :index="index"
+              :is-open="isOpen(item.id)"
+              :item="item"
+              name="header"
+            >
+              <VIcon
+                v-if="item.icon"
+                :icon="item.icon"
+                :size="16"
+                class="v-accordion__leading-icon"
+              />
 
-            <span class="v-accordion__header-content">
-              <span class="v-accordion__title">{{ item.title }}</span>
-              <span
-                v-if="item.subtitle"
-                class="v-accordion__subtitle"
-              >
-                {{ item.subtitle }}
+              <span class="v-accordion__header-content">
+                <!-- eslint-disable-next-line vue/attribute-hyphenation -->
+                <slot
+                  :index="index"
+                  :is-open="isOpen(item.id)"
+                  :item="item"
+                  name="title"
+                >
+                  <span class="v-accordion__title">{{ item.title }}</span>
+                  <span
+                    v-if="item.subtitle"
+                    class="v-accordion__subtitle"
+                  >
+                    {{ item.subtitle }}
+                  </span>
+                </slot>
               </span>
-            </span>
 
-            <VIcon
-              :size="16"
-              class="v-accordion__expand-icon"
-              icon="lucide:chevron-down"
-            />
+              <VIcon
+                :size="16"
+                class="v-accordion__expand-icon"
+                icon="lucide:chevron-down"
+              />
+            </slot>
           </slot>
-        </slot>
-      </button>
+        </button>
+
+        <!-- Outside the button, so a switch or a menu in here does not toggle the panel. -->
+        <div
+          v-if="$slots.actions"
+          class="v-accordion__actions"
+        >
+          <!-- eslint-disable-next-line vue/attribute-hyphenation -->
+          <slot
+            :index="index"
+            :is-open="isOpen(item.id)"
+            :item="item"
+            name="actions"
+          />
+        </div>
+      </div>
 
       <!--
         __wrap stays a pure clipper — it is the grid item whose row collapses to

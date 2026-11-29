@@ -53,6 +53,34 @@ describe("VAvatar", () => {
       expect(w.classes().some(c => c.startsWith("v-avatar--tone-"))).toBe(false);
     });
 
+    const toneOf = (props: Record<string, unknown>) =>
+      mount(VAvatar, { props }).classes().find(c => c.startsWith("v-avatar--tone-"));
+
+    it("lets an explicit tone win over the name hash", () => {
+      const hashed = toneOf({ name: "Ada Lovelace" });
+      const other = hashed === "v-avatar--tone-0" ? 1 : 0;
+      expect(toneOf({ name: "Ada Lovelace", tone: other })).toBe(`v-avatar--tone-${other}`);
+    });
+
+    it("gives neighbours with the same name different tones", () => {
+      expect(toneOf({ name: "Ada", tone: 0 })).not.toBe(toneOf({ name: "Ada", tone: 1 }));
+    });
+
+    it("reads an out-of-range tone as absolute, truncated, modulo 8", () => {
+      expect(toneOf({ name: "Ada", tone: -9.7 })).toBe("v-avatar--tone-1");
+      expect(toneOf({ name: "Ada", tone: 8 })).toBe("v-avatar--tone-0");
+    });
+
+    it("keeps the hash when no tone is set", () => {
+      expect(toneOf({ name: "Ada Lovelace", tone: undefined }))
+        .toBe(toneOf({ name: "Ada Lovelace" }));
+    });
+
+    it("drops an explicit tone once an image is showing", () => {
+      const w = mount(VAvatar, { props: { name: "Ada", tone: 3, avatar: "/a.png" } });
+      expect(w.classes().some(c => c.startsWith("v-avatar--tone-"))).toBe(false);
+    });
+
     it("drops the tone once an image is showing", () => {
       const w = mount(VAvatar, { props: { name: "Ada", avatar: "/a.png" } });
       expect(w.classes().some(c => c.startsWith("v-avatar--tone-"))).toBe(false);

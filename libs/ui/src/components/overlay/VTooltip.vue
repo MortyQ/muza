@@ -33,7 +33,6 @@ const {
 
 const EDGE_PADDING = 12; // Minimum distance from screen edges
 const TOOLTIP_OFFSET = 8; // Distance between trigger and tooltip
-const MIN_TOOLTIP_WIDTH = 200; // Minimum tooltip width to prevent excessive shrinking
 
 const isVisible = ref(false);
 const timeout = ref<ReturnType<typeof setTimeout> | null>(null);
@@ -109,7 +108,9 @@ const calculatePosition = async () => {
   if (!tooltipRef.value) return;
 
   const tooltipRect = tooltipRef.value.getBoundingClientRect();
-  const tooltipWidth = Math.max(tooltipRect.width, MIN_TOOLTIP_WIDTH);
+  // The real measured width: a short label gets a short tooltip, and centring and clamping
+  // below stay exact for it.
+  const tooltipWidth = tooltipRect.width;
   const tooltipHeight = tooltipRect.height;
 
   // Get optimal placement

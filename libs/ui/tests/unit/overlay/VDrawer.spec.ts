@@ -139,3 +139,25 @@ describe("VDrawer", () => {
     });
   });
 });
+
+describe("VDrawer subheader", () => {
+  it("renders the subheader between the header and the content, only with the slot", async () => {
+    const w = await drawer(
+      { title: "Products" },
+      { subheader: "<input class='search' />", default: "<p class='body'>x</p>" },
+    ).open();
+    const container = w.find(".v-drawer__container").element;
+    const order = Array.from(container.children);
+    expect(order[0].classList.contains("v-drawer__header")).toBe(true);
+    expect(order[0].classList.contains("v-drawer__header--with-sub")).toBe(true);
+    expect(order[1].classList.contains("v-drawer__subheader")).toBe(true);
+    expect(order[2].classList.contains("v-drawer__content")).toBe(true);
+    expect(w.find(".v-drawer__subheader .search").exists()).toBe(true);
+  });
+
+  it("renders no subheader and keeps the header's divider without the slot", async () => {
+    const w = await drawer({ title: "Products" }).open();
+    expect(w.find(".v-drawer__subheader").exists()).toBe(false);
+    expect(w.find(".v-drawer__header").classes()).not.toContain("v-drawer__header--with-sub");
+  });
+});
