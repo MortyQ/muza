@@ -1,4 +1,4 @@
-import { h, nextTick, type Slot } from "vue";
+import { defineComponent, h, nextTick, type Slot } from "vue";
 
 import { userEvent } from "@vitest/browser/context";
 import { describe, expect, it } from "vitest";
@@ -6,6 +6,10 @@ import { render } from "vitest-browser-vue";
 
 import TablePagination from "../../../../src/components/table/components/TablePagination.vue";
 import { DEFAULT_ROW_HEIGHT } from "../../../../src/components/table/constants";
+import {
+  TABLE_PAGINATION_HEIGHT,
+  TABLE_TOOLBAR_HEIGHT,
+} from "../../../../src/components/table/utils/tableHeight";
 import VTable from "../../../../src/components/table/VTable.vue";
 import {
   makeColumns,
@@ -164,10 +168,29 @@ describe("VTable — compact scale", () => {
       .toBeCloseTo(DEFAULT_ROW_HEIGHT - px("--ui-space-xs"), 0);
   });
 
-  it("follows a denser rowHeight with the header", async () => {
-    const el = await table({ rowHeight: 32 });
-    expect(heightOf(el.querySelector(".v-table-header-cell")))
-      .toBeCloseTo(32 - px("--ui-space-xs"), 0);
+  it("keeps the header and the checkbox column when rowHeight grows", async () => {
+    // `rowHeight` is raised to fit two-line cells; the header's type and the checkbox do not
+    // grow with them, so both stay at the default row's size.
+    const selectable = (rowHeight?: number) => table({
+      virtualized: false,
+      data: makeRows(3),
+      multiSelect: { enabled: true },
+      ...(rowHeight ? { rowHeight } : {}),
+    });
+    const checkboxTrack = (el: HTMLElement) => Number.parseFloat(
+      getComputedStyle(el.querySelector(".v-table-grid") as HTMLElement)
+        .gridTemplateColumns.split(" ")[0],
+    );
+
+    const base = await selectable();
+    const baseHeader = heightOf(base.querySelector(".v-table-header-cell"));
+    const baseCheckbox = checkboxTrack(base);
+    base.remove();
+
+    const tall = await selectable(64);
+    expect(heightOf(tall.querySelector(".v-table-header-cell"))).toBeCloseTo(baseHeader, 0);
+    expect(checkboxTrack(tall)).toBeCloseTo(baseCheckbox, 0);
+    for (const height of cellHeights(tall)) expect(height).toBeCloseTo(64, 0);
   });
 
   it("sets body and header text on the type scale", async () => {
@@ -198,7 +221,7 @@ describe("VTable — compact scale", () => {
     for (const height of cellHeights(el)) expect(height).toBeCloseTo(DEFAULT_ROW_HEIGHT, 0);
   });
 
-  it("makes the checkbox column as wide as the row is tall", async () => {
+  it("makes the checkbox column as wide as the default row is tall", async () => {
     const el = await table({
       virtualized: false,
       data: makeRows(3),
@@ -585,5 +608,66 @@ describe("VTable — header", () => {
     sort.focus({ focusVisible: true } as FocusOptions);
     expect(document.activeElement).toBe(sort);
     expect(getComputedStyle(sort).outlineStyle).toBe("solid");
+  });
+});
+
+describe("VTable — toolbar search", () => {
+  // Rendered inside a host of a fixed width, so the toolbar's container query sees that width.
+  async function toolbarAt(width: number): Promise<HTMLElement> {
+    await applyTheme("light");
+    const host = defineComponent(() => () => h(
+      "div",
+      { style: { width: `${width}px` } },
+      h(VTable, {
+        columns: makeColumns(),
+        data: makeRows(3),
+        virtualized: false,
+        toolbar: { enabled: true, search: true },
+      }, { "toolbar-filters": () => h("div", { class: "filters" }, "Filters") }),
+    ));
+    const screen = render(host);
+    await nextTick();
+    await frame();
+    return screen.container as HTMLElement;
+  }
+
+  const rectOf = (el: HTMLElement, selector: string) =>
+    (el.querySelector(selector) as HTMLElement).getBoundingClientRect();
+
+  it("stops the search column at 280px and sets the filters beside it", async () => {
+    const el = await toolbarAt(1200);
+    const search = rectOf(el, ".v-toolbar-search-split");
+    const filters = rectOf(el, ".filters");
+    const gap = Number.parseFloat(tokenAsValue("column-gap", "--ui-space-lg"));
+
+    expect(search.width).toBeLessThanOrEqual(280);
+    expect(filters.left - search.right).toBeLessThanOrEqual(gap + 0.5);
+    expect(Math.abs(filters.top - search.top)).toBeLessThan(search.height);
+  });
+
+  it("gives the search the full row in a narrow toolbar", async () => {
+    const el = await toolbarAt(400);
+    expect(rectOf(el, ".v-toolbar-search-split").width)
+      .toBeCloseTo(rectOf(el, ".v-toolbar-split-left").width, 0);
+  });
+});
+
+describe("VTable — page-layout constants", () => {
+  // `tableHeight()` budgets the toolbar row and the pagination bar by these numbers, so they have
+  // to be what the browser draws: a token change that moves either bar fails here, not on a page.
+  it("measures the toolbar row and the pagination bar the constants budget", async () => {
+    const el = await table({
+      virtualized: false,
+      data: makeRows(5),
+      // A control-height button, not the search: @vue/test-utils stubs `<transition>` as a real
+      // element, and the one inside VInput adds a 4px flex gap the app never draws.
+      toolbar: { enabled: true, title: "Orders", actions: { refresh: true } },
+      pagination: { total: 50, pageSize: 10 },
+    });
+    const heightOf = (selector: string) =>
+      (el.querySelector(selector) as HTMLElement).getBoundingClientRect().height;
+
+    expect(heightOf(".v-table-toolbar-slot")).toBeCloseTo(TABLE_TOOLBAR_HEIGHT, 0);
+    expect(heightOf(".v-table-pagination")).toBeCloseTo(TABLE_PAGINATION_HEIGHT, 0);
   });
 });

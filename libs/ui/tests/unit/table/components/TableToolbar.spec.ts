@@ -1,7 +1,7 @@
-import { h } from "vue";
+import { createCommentVNode, h } from "vue";
 
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import VButton from "../../../../src/components/base/VButton.vue";
 import VIcon from "../../../../src/components/base/VIcon.vue";
@@ -290,9 +290,33 @@ describe("TableEmptyState", () => {
     expect(w.findComponent(VIcon).props("size")).toBe(40);
   });
 
-  it("renders slot content in its own wrapper", () => {
-    const w = empty({}, { slots: { default: "<button class=\"cta\">Clear filters</button>" } });
-    expect(w.find(".v-table-empty-state-slot .cta").exists()).toBe(true);
+  it("renders slot content in place of the copy", () => {
+    const w = empty(
+      { title: "Nothing here", description: "Adjust your filters.", icon: "lucide:inbox" },
+      { slots: { default: "<button class=\"cta\">Clear filters</button>" } },
+    );
+    expect(w.find(".cta").exists()).toBe(true);
+    expect(w.find(".v-table-empty-state-title").exists()).toBe(false);
+    expect(w.find(".v-table-empty-state-description").exists()).toBe(false);
+    expect(w.findComponent(VIcon).exists()).toBe(false);
+  });
+
+  it("falls back to the copy when the slot renders only a comment", () => {
+    // What a falsy `v-if` compiles to: the slot exists, but yields a comment node only.
+    const w = empty(
+      { title: "Nothing here" },
+      { slots: { default: () => [createCommentVNode("v-if", true)] } },
+    );
+    expect(w.find(".v-table-empty-state-title").text()).toBe("Nothing here");
+  });
+
+  it("keeps slot content clickable", async () => {
+    const onClick = vi.fn();
+    const w = empty({}, {
+      slots: { default: () => [h("button", { class: "cta", onClick }, "Clear filters")] },
+    });
+    await w.find(".cta").trigger("click");
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it("uses a heading for the title, so it lands in the document outline", () => {

@@ -76,9 +76,10 @@ export function useColumnResize(columns: Ref<Column[]>): UseColumnResizeReturn {
   });
 
   // Grid template columns with checkbox column prepended
-  // Any CSS length. VTable passes the row height, which makes the checkbox
-  // cell square.
-  const getGridTemplateWithCheckbox = (checkboxWidth = "var(--v-table-row-h)") => {
+  // Any CSS length. The default is the default row's height, which VTable sets
+  // on the grid: the checkbox cell is square at the default row and keeps that
+  // width when `rowHeight` grows.
+  const getGridTemplateWithCheckbox = (checkboxWidth = "var(--v-table-row-h-base)") => {
     return `${checkboxWidth} ${gridTemplateColumns.value}`;
   };
 

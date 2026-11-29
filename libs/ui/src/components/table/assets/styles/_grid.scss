@@ -3,7 +3,8 @@
 @use './variables' as *;
 
 .v-table-grid {
-  // `--v-table-row-h` arrives inline from VTable, which owns the number.
+  // `--v-table-row-h` and `--v-table-row-h-base` arrive inline from VTable,
+  // which owns both numbers.
   --v-table-header-h: #{$table-header-height};
   --v-table-indent: #{$table-indent-step};
 

@@ -20,14 +20,17 @@ Source of truth for the contract: `libs/ui/src/components/table/types/props.ts` 
 | Custom cell | `<template #cell-<columnKey>="{ value, row, rowIndex }">` |
 | Row click | `@row-click="(row) => …"` — `row` is your row type, inferred from `data` and `columns` |
 | Loading | `:loading="true"` — renders the built-in overlay; don't hand-roll one |
-| Empty state | built in (`TableEmptyState`) — don't wrap the table in your own `v-if="!rows.length"` |
+| Empty state | built in (`TableEmptyState`) — don't wrap the table in your own `v-if="!rows.length"`. `#empty-state` **replaces** the default icon, title and description (put the copy in the slot if you still want it); a slot whose content renders nothing (falsy `v-if`) keeps the default |
 | Fixed column | `fixed: "left" | "right"` on the column |
 | Actions column | a normal column with `width: "flex"` + a `#cell-actions` slot |
 | Alignment | numbers `align: "right"` (cells set tabular figures, so digits line up), labels left; a status pill may sit centred |
 | Selection | `v-model:selected-rows` + `:multi-select="MultiSelectConfig"` |
 | Sorting | `:sort="{ type: 'front' | 'server', multiple }"`, `v-model:sort-state` |
 | Page size | `v-model:page-size` — bind when the size *is* a request `limit` |
-| Toolbar search | `toolbar.search` + `v-model:search` — the built-in input debounces itself |
+| Toolbar search | `toolbar.search` + `v-model:search` — the built-in input debounces itself; the column stops at 280px so `#toolbar-filters` sits beside it |
+| Row height | `rowHeight` sizes body rows only; the header and checkbox column stay at the default row's size |
+| Fill the viewport | `:height="tableHeight(offset, { toolbar: true, pagination: true })"` — `offset` is the page chrome outside the table; `TABLE_TOOLBAR_HEIGHT` / `TABLE_PAGINATION_HEIGHT` are budgeted for you |
+| Overlay above fullscreen | `useModalRegisterer().getZIndex.value(TABLE_FULLSCREEN_MODAL_ID)` — never `useModal(id)`, which would unregister the shared entry on unmount |
 
 Defaults worth knowing: `virtualized: true`, `rowHeight: 50`, and **`sort` defaults to
 `{ type: "server", multiple: true }`** — a table that "doesn't sort" is usually one that expected

@@ -527,6 +527,8 @@ const gridStyles = computed(() => {
     gridTemplateColumns: gridColumnsTemplate,
     gridAutoRows: "auto", // All rows auto-sized (headers get height from CSS)
     "--v-table-row-h": `${rowHeight}px`,
+    // The header and the checkbox column size from the default row, not `rowHeight`.
+    "--v-table-row-h-base": `${DEFAULT_ROW_HEIGHT}px`,
   };
 });
 
@@ -1058,7 +1060,7 @@ defineExpose({ visibleColumns: effectiveColumns });
           }"
           :style="scrollContainerStyle"
           class="v-table-scroll-container"
-          @scroll="onScrollContainerScroll"
+          @scroll.passive="onScrollContainerScroll"
         >
           <div
             :class="{

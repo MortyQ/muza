@@ -51,7 +51,7 @@ table/
   composables/        ← 13 files, reactive logic, one concern each
   components/         ← 21 subcomponents, rendering only
   types/              ← 5 files
-  utils/              ← storage.ts, columnState.ts
+  utils/              ← storage.ts, columnState.ts, tableHeight.ts
   assets/styles/      ← 16 partials composed by table.scss, plus two standalone
 ```
 
@@ -88,7 +88,7 @@ a key, `getGroupWidth` returns a number — so check there before guessing.
 | `TableHeaderGrouped` / `TableHeaderGroup` | Multi-level header rows / group label cell |
 | `TableHeader` | One header cell: label, sort control, resize handle, tooltip |
 | `TablePagination` | Bottom pagination bar |
-| `TableEmptyState` | Centred overlay when there are no rows |
+| `TableEmptyState` | Centred overlay when there are no rows; slot content (VTable's `#empty-state`) replaces its icon, title and description, and a slot that renders nothing keeps them |
 | `TableLoadingOverlay` | Backdrop + spinner while loading |
 | `TableToolbar` | Top toolbar: title, search, actions, slot arbitration |
 | `TableColumnSetup` | Visibility / reorder / pin dialog |
@@ -129,6 +129,31 @@ VFloating and their rules have to be global to reach the markup at all.
 **Hard rule:** no colour literals anywhere under `assets/styles/`. Structure
 only; every colour is a `--ui-*` token. `_variables.scss` holds `$`-variables
 for sizes exclusively.
+
+### Page-layout helpers (exported)
+
+Two exports serve the page around a table rather than the table itself:
+
+- `tableHeight(offset, { vh, pagination, toolbar })` (`utils/tableHeight.ts`)
+  returns a `height` for a table that fills the viewport, e.g.
+  `tableHeight(182, { toolbar: true, pagination: true })` →
+  `calc(100vh - 292px)`. `offset` is the page chrome outside the table;
+  `TABLE_TOOLBAR_HEIGHT` (63) and `TABLE_PAGINATION_HEIGHT` (47) are the
+  rendered heights of the table's own toolbar row and pagination bar, pinned by
+  a browser layout contract.
+- `TABLE_FULLSCREEN_MODAL_ID` (`composables/useTableFullScreen.ts`) is the
+  registry id every fullscreen VTable shares. An overlay that must sit above a
+  fullscreen table reads
+  `useModalRegisterer().getZIndex.value(TABLE_FULLSCREEN_MODAL_ID)`. Never
+  `useModal(id)`: its default `autoUnregister: true` deletes the shared entry
+  when the caller unmounts.
+
+### Row height
+
+`rowHeight` sizes body rows (and the total row) only. VTable writes it as
+`--v-table-row-h` and `DEFAULT_ROW_HEIGHT` as `--v-table-row-h-base`; the header
+height and the checkbox column read the base, so a `rowHeight` raised for
+two-line cells does not grow them.
 
 ---
 

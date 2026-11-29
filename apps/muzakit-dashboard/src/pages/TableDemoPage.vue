@@ -14,6 +14,8 @@ import {
   type TableHighlightState,
 } from "@muzakit/ui";
 
+import TableCoreParityDemo from "./table-demo/TableCoreParityDemo.vue";
+
 // ── Table 1: Column Setup + Sorting + Fixed columns ──────────────────────────
 
 const salesColumns: Column<SalesRow>[] = [
@@ -765,6 +767,9 @@ const orgTotal: Record<string, unknown> = {
         highlight
       />
     </section>
+
+    <!-- ── so-platform core parity: select-all, empty state, search, rowHeight, tableHeight ── -->
+    <TableCoreParityDemo />
 
     <!-- ── Table 3: 3-level expand ── -->
     <section class="table-demo-page__section">

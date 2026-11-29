@@ -9,6 +9,10 @@ import type { ColumnPickerType } from "./types/toolbar";
  * 40 is `--ui-control-h-lg`: a 30px control and 5px of air on either side,
  * so a button or a select in a cell fits the row instead of growing it. A
  * browser contract fails if the control scale moves away from this number.
+ *
+ * It is also what the header and the checkbox column size from, whatever
+ * `rowHeight` is: VTable hands it to CSS as `--v-table-row-h-base`, so a
+ * `rowHeight` raised for two-line cells grows the body rows only.
  */
 export const DEFAULT_ROW_HEIGHT = 40;
 

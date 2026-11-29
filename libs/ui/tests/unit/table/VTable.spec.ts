@@ -126,9 +126,24 @@ describe("VTable", () => {
       expect(w.find(".v-table-empty-state").exists()).toBe(true);
     });
 
-    it("lets a slot replace the empty state", () => {
+    it("lets a slot replace the empty state's copy", () => {
       const w = table({ data: [] }, { slots: { "empty-state": "<b class=\"own\">None</b>" } });
       expect(w.find(".own").exists()).toBe(true);
+      expect(w.find(".v-table-empty-state-title").exists()).toBe(false);
+    });
+
+    it("keeps the default copy when the empty-state slot renders nothing", () => {
+      const w = table({ data: [] }, {
+        slots: { "empty-state": "<p v-if=\"false\" class=\"own\">None</p>" },
+      });
+      expect(w.find(".own").exists()).toBe(false);
+      expect(w.find(".v-table-empty-state-title").text()).toBe("No data to display");
+    });
+
+    it("renders no slot wrapper without an empty-state slot", () => {
+      const w = table({ data: [] });
+      expect(w.find(".v-table-empty-state-title").exists()).toBe(true);
+      expect(w.find(".v-table-empty-state-slot").exists()).toBe(false);
     });
 
     it("emits row-click with the row", async () => {
@@ -204,6 +219,22 @@ describe("VTable", () => {
       }
       finally {
         vi.useRealTimers();
+      }
+    });
+
+    it("listens to scroll passively, so it never blocks scrolling", () => {
+      const spy = vi.spyOn(HTMLElement.prototype, "addEventListener");
+      try {
+        const w = table();
+        const container = w.find(".v-table-scroll-container").element;
+        const call = spy.mock.contexts
+          .map((el, i) => ({ el, args: spy.mock.calls[i] }))
+          .find(({ el, args }) => el === container && args[0] === "scroll");
+
+        expect(call?.args[2]).toEqual({ passive: true });
+      }
+      finally {
+        spy.mockRestore();
       }
     });
   });
@@ -451,6 +482,18 @@ describe("VTable", () => {
 
       const selected = w.emitted("update:selected-rows")!.at(-1)![0] as TableRow[];
       expect(selected).toHaveLength(5);
+    });
+
+    it("cascades the header checkbox over collapsed parents in dependent mode", async () => {
+      const w = table({
+        data: makeTreeRows(),
+        multiSelect: { enabled: true, selectionMode: "dependent", selectChildren: true },
+      });
+      expect(rows(w)).toHaveLength(3);
+      await w.find(".v-table-header-checkbox-cell input").setValue(true);
+
+      const selected = w.emitted("update:selected-rows")!.at(-1)![0] as TableRow[];
+      expect(selected.map(r => r.id).sort()).toEqual([1, 11, 111, 12, 2, 3]);
     });
 
     it("shows rows a caller pre-selected", () => {

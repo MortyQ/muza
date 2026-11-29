@@ -457,6 +457,65 @@ describe("useTableSelection", () => {
     });
   });
 
+  describe("toggleAllRows — dependent mode", () => {
+    // Two parents, so "collapsed parents" means more than one branch: 1 → 11 → 111, 12; 2 → 21.
+    const twoParents = (): ExpandableRow[] => {
+      const [alpha, bravo, charlie] = makeTreeRows();
+      return [alpha, { ...bravo, children: [{ ...charlie, id: 21, name: "Bravo / One" }] }, charlie];
+    };
+
+    it("selects every descendant of collapsed parents", () => {
+      const { toggleAllRows, selectedIds } = setup(dependent(), twoParents());
+      toggleAllRows();
+      expect(ids(selectedIds.value)).toEqual([1, 2, 3, 11, 12, 21, 111]);
+    });
+
+    it("reports the descendants, not only the visible rows", () => {
+      const { toggleAllRows, onSelectionChange } = setup(dependent(), twoParents());
+      toggleAllRows();
+      expect(onSelectionChange.mock.calls[0][0].map((r: ExpandableRow) => r.id).sort())
+        .toEqual([1, 11, 111, 12, 2, 21, 3]);
+    });
+
+    it("clears every descendant of collapsed parents", () => {
+      const { toggleAllRows, selectedIds, onSelectionChange } = setup(dependent(), twoParents());
+      toggleAllRows();
+      toggleAllRows();
+      expect(selectedIds.value.size).toBe(0);
+      expect(onSelectionChange).toHaveBeenLastCalledWith([]);
+    });
+
+    it("cascades only to visible descendants with selectOnlyVisible", () => {
+      // Parent 1 expanded (its child 11 collapsed), parent 2 collapsed.
+      const { toggleAllRows, selectedIds } = setup(
+        dependent({ selectOnlyVisible: true }), twoParents(), [1],
+      );
+      toggleAllRows();
+      expect(ids(selectedIds.value)).toEqual([1, 2, 3, 11, 12]);
+    });
+
+    it("does not cascade when selectChildren is off", () => {
+      const { toggleAllRows, selectedIds } = setup(
+        dependent({ selectChildren: false }), twoParents(),
+      );
+      toggleAllRows();
+      expect(ids(selectedIds.value)).toEqual([1, 2, 3]);
+    });
+
+    it("leaves independent mode alone", () => {
+      const { toggleAllRows, selectedIds } = setup({ enabled: true }, twoParents());
+      toggleAllRows();
+      expect(ids(selectedIds.value)).toEqual([1, 2, 3]);
+    });
+
+    it("replaces the Set so computeds re-run", () => {
+      const { toggleAllRows, selectedIds } = setup(dependent(), twoParents());
+      const before = selectedIds.value;
+      toggleAllRows();
+      expect(selectedIds.value).not.toBe(before);
+    });
+  });
+
   describe("clearSelection", () => {
     it("empties the set and reports it", () => {
       const { toggleAllRows, clearSelection, selectedIds, onSelectionChange } = setup();
