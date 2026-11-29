@@ -7,3 +7,12 @@ export { useNavigation } from "./composables/useNavigation";
 export { buildMenuTree } from "./utils/buildMenuTree";
 export type { FlatMenuItem } from "./utils/buildMenuTree";
 export type { SidebarNavItem, SidebarOptions, SidebarInstance, SidebarRouteMeta } from "./types";
+export { default as VWorkspaceContext } from "./components/workspace-context/VWorkspaceContext.vue";
+export type {
+  WorkspaceContextItem,
+  WorkspaceContextUser,
+  WorkspaceContextPlacement,
+  WorkspaceContextSection,
+  WorkspaceContextSectionItem,
+  WorkspaceContextSectionVariant,
+} from "./types/workspaceContext";

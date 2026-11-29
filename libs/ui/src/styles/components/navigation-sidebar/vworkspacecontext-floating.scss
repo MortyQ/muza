@@ -1,0 +1,10 @@
+/* VFloating paints every content wrapper in --ui-surface-overlay, even unstyled. The menu panel
+   draws its own rounded, elevated surface, so the square wrapper behind it must stay transparent
+   or its corners show around the panel.
+
+   teleported: VFloating renders this wrapper and moves it to <body>, so it carries no scope id of
+   VWorkspaceContext. Consumed through a deliberately unscoped block. */
+
+.v-floating-content.v-workspace-context-floating {
+  background-color: transparent;
+}

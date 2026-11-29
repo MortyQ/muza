@@ -300,3 +300,16 @@ export const formatLabel = (value: unknown): string => {
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 };
+
+/**
+ * Up to two initials, one per word: "Vendor Central" → "VC", "Personal" → "P", "  " → "".
+ * Unlike `VAvatar`, a one-word label gives one letter.
+ */
+export const formatInitials = (label: string): string =>
+  label
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(word => word.charAt(0))
+    .join("")
+    .toUpperCase();
