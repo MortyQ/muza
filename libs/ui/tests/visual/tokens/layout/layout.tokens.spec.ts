@@ -125,12 +125,15 @@ describe.each(THEME_CASES)("layout tokens — %s theme", (theme) => {
   });
 
   describe("VScrollPanel", () => {
-    it("scrolls vertically and draws its well with a fill, not a shadow", async () => {
+    it("scrolls vertically and draws its well as a recess, never a drop shadow", async () => {
       const el = await mountIt(VScrollPanel, {});
       const style = getComputedStyle(el);
       expect(style.overflowY).toBe("auto");
-      expect(style.boxShadow).toBe("none");
-      expect(style.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+      // A ring and two inner shadows, every layer inset: depth inward, nothing cast outward.
+      const layers = style.boxShadow.split(/,(?![^(]*\))/);
+      expect(layers).toHaveLength(3);
+      for (const layer of layers) expect(layer.trim()).toMatch(/ inset$/);
+      expect(style.backgroundColor).toBe(tokenAsColor("--ui-surface-sunken"));
     });
 
     it("is unbounded without maxHeight", async () => {

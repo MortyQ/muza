@@ -1,0 +1,151 @@
+/* A "more" button and the menu behind it. The menu draws the floating chrome itself (VFloating
+   runs unstyled), so its padding is the menu's own and is not doubled by a popover wrapper. */
+
+.v-action-menu__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ui-space-xs);
+  border: 0;
+  border-radius: var(--ui-radius);
+  background: none;
+  color: var(--ui-foreground-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--ui-duration-instant) var(--ui-ease-out),
+    color var(--ui-duration-instant) var(--ui-ease-out);
+
+  &[aria-expanded="true"] {
+    background-color: var(--ui-surface-hover);
+    color: var(--ui-foreground);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-ring);
+    outline-offset: 1px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: var(--ui-surface-hover);
+      color: var(--ui-foreground);
+    }
+  }
+}
+
+.v-action-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 10rem; /* literal: a menu narrower than this wraps short labels */
+  padding: var(--ui-space-2xs);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background-color: var(--ui-surface-overlay);
+  box-shadow: var(--ui-shadow-lg);
+  color: var(--ui-foreground);
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-md);
+    width: 100%;
+    padding: var(--ui-space-sm) var(--ui-space-md);
+    border: 0;
+    border-radius: calc(var(--ui-radius-lg) - var(--ui-space-2xs));
+    background: none;
+    color: var(--ui-foreground-secondary);
+    cursor: pointer;
+    text-align: left;
+    transition:
+      background-color var(--ui-duration-instant) var(--ui-ease-out),
+      color var(--ui-duration-instant) var(--ui-ease-out);
+
+    /* Focus moves item by item with the arrow keys, so the focused item is the highlighted one;
+       the surface change is its indication. */
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 1px var(--ui-ring);
+    }
+
+    &--default:focus {
+      background-color: var(--ui-surface-hover);
+      color: var(--ui-foreground);
+    }
+
+    &--primary {
+      color: var(--ui-primary);
+    }
+
+    &--primary:focus {
+      background-color: var(--ui-primary-subtle);
+    }
+
+    &--positive {
+      color: var(--ui-success);
+    }
+
+    &--positive:focus {
+      background-color: var(--ui-success-subtle);
+    }
+
+    &--warning {
+      color: var(--ui-warning);
+    }
+
+    &--warning:focus {
+      background-color: var(--ui-warning-subtle);
+    }
+
+    &--danger {
+      color: var(--ui-danger);
+    }
+
+    &--danger:focus {
+      background-color: var(--ui-danger-subtle);
+    }
+
+    &--ghost {
+      color: var(--ui-foreground-subtle);
+      cursor: default;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &--default:hover {
+        background-color: var(--ui-surface-hover);
+        color: var(--ui-foreground);
+      }
+
+      &--primary:hover {
+        background-color: var(--ui-primary-subtle);
+      }
+
+      &--positive:hover {
+        background-color: var(--ui-success-subtle);
+      }
+
+      &--warning:hover {
+        background-color: var(--ui-warning-subtle);
+      }
+
+      &--danger:hover {
+        background-color: var(--ui-danger-subtle);
+      }
+    }
+  }
+
+  &__label {
+    font-size: var(--ui-text-base);
+    font-weight: var(--ui-weight-medium);
+    line-height: var(--ui-leading-base);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-action-menu__trigger,
+  .v-action-menu__item {
+    transition: none;
+  }
+}

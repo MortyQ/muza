@@ -1,0 +1,195 @@
+/* Styles for VDatepicker's menu.
+
+   Unscoped by necessity, not by omission: the menu is teleported to <body>, so
+   it leaves the component's DOM subtree and Vue's scope attribute never reaches
+   it. A scoped rule would match nothing. Every selector here is anchored on
+   `.v-datepicker-menu` (the class VDatepicker hands the library through `ui`),
+   so nothing leaks onto another datepicker.
+
+   teleported: consumed by VDatepicker.vue through a deliberately unscoped block. */
+
+/* ============================================
+   CSS VARIABLES MAPPING
+
+   Declared on the field and on the menu, since the menu no longer sits inside
+   the field. Two classes each: the library puts `.dp--theme-light` on both
+   elements, and its single-class mapping must lose.
+   ============================================ */
+.v-datepicker.dp--main,
+.v-datepicker-menu.dp--menu {
+  --dp-border-radius: var(--ui-radius-lg);
+  --dp-cell-border-radius: var(--ui-radius);
+  --dp-month-year-row-height: 2rem;
+  --dp-month-year-row-button-size: 2rem;
+  --dp-button-icon-height: 1rem;
+  --dp-cell-size: 2rem;
+  --dp-cell-padding: var(--ui-space-xs);
+  --dp-common-padding: var(--ui-space-md);
+  --dp-preview-font-size: var(--ui-text-xs);
+  --dp-time-font-size: var(--ui-text-base);
+
+  /* The field's height is set on `.dp--input` below rather than derived from
+     vertical padding, so it lands on the control scale exactly the way the
+     button and the plain field do. The padding that remains is horizontal only:
+     room for the calendar icon on the left and the clear button on the right. */
+  --dp-font-size: var(--ui-text-base);
+  --dp-input-padding: 0 var(--ui-space-3xl) 0 var(--ui-space-3xl);
+  --dp-input-icon-padding: var(--ui-space-3xl);
+  /* The menu's own action buttons, not the field. */
+  --dp-button-height: var(--ui-control-h-md);
+
+  /* Colors → --ui-* tokens */
+  --dp-background-color: var(--ui-input-bg);
+  --dp-text-color: var(--ui-foreground);
+  --dp-hover-color: var(--ui-surface-hover);
+  --dp-hover-text-color: var(--ui-foreground);
+  --dp-hover-icon-color: var(--ui-foreground);
+  --dp-primary-color: var(--ui-primary);
+  --dp-primary-disabled-color: var(--ui-primary-muted);
+  --dp-primary-text-color: var(--ui-primary-foreground);
+  --dp-secondary-color: var(--ui-foreground-subtle);
+  --dp-border-color: var(--ui-input-border);
+  --dp-menu-border-color: var(--ui-border);
+  --dp-border-color-hover: var(--ui-border-strong);
+  --dp-border-color-focus: var(--ui-primary);
+  --dp-disabled-color: var(--ui-border);
+  --dp-disabled-color-text: var(--ui-foreground-subtle);
+  --dp-scroll-bar-background: var(--ui-background);
+  --dp-scroll-bar-color: var(--ui-border-strong);
+  --dp-success-color: var(--ui-success);
+  --dp-success-color-disabled: var(--ui-success-subtle);
+  --dp-icon-color: var(--ui-foreground-muted);
+  --dp-danger-color: var(--ui-danger);
+  --dp-marker-color: var(--ui-danger);
+  --dp-tooltip-color: var(--ui-foreground-secondary);
+  --dp-highlight-color: var(--ui-primary-subtle);
+  --dp-range-between-dates-background-color: var(--ui-primary-subtle);
+  --dp-range-between-dates-text-color: var(--ui-primary);
+  --dp-range-between-border-color: var(--ui-primary-muted);
+}
+
+/* ============================================
+   THE MENU
+   ============================================ */
+.v-datepicker-menu.dp--menu {
+  font-family: inherit;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadow-lg);
+  overflow: hidden;
+}
+
+.v-datepicker-menu .dp--preset-dates {
+  min-width: 140px;
+  width: 100%;
+  border-color: var(--ui-border);
+}
+
+.v-datepicker-menu .dp--disabled {
+  background-color: color-mix(in oklch, var(--ui-surface-hover) 30%, transparent);
+  cursor: not-allowed;
+  color: var(--ui-foreground-muted);
+}
+
+.v-datepicker-menu .dp--menu-inner,
+.v-datepicker-menu .dp--instance-calendar,
+.v-datepicker-menu .dp--overlay,
+.v-datepicker-menu .dp--overlay-relative {
+  background-color: var(--ui-surface-raised);
+  border-radius: var(--ui-radius-xs);
+}
+
+.v-datepicker-menu .dp--menu-content-wrapper {
+  background-color: var(--ui-surface-raised);
+  border-radius: var(--ui-radius-xs);
+  color: var(--ui-foreground);
+  border: none;
+}
+
+.v-datepicker-menu .dp--btn-base,
+.v-datepicker-menu .dp--preset-range,
+.v-datepicker-menu .dp--calendar-header-item,
+.v-datepicker-menu .dp--cell-inner,
+.v-datepicker-menu .dp--pointer .dp--future,
+.v-datepicker-menu .dp--overlay-cell,
+.v-datepicker-menu .dp--overlay-cell-pad {
+  color: var(--ui-foreground);
+}
+
+.v-datepicker-menu .dp--overlay-cell-disabled {
+  background-color: var(--ui-surface-raised);
+  color: color-mix(in oklch, var(--ui-foreground-muted) 50%, transparent);
+}
+
+.v-datepicker-menu .dp--range-between,
+.v-datepicker-menu .dp--cell-in-between {
+  color: var(--ui-foreground-muted);
+  background-color: var(--ui-surface-hover);
+  border: none;
+}
+
+.v-datepicker-menu .dp--active,
+.v-datepicker-menu .dp--overlay-cell-active {
+  color: var(--ui-primary-foreground);
+  background-color: var(--ui-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v-datepicker-menu .dp--overlay-cell:hover {
+    background-color: var(--ui-surface-hover);
+    color: var(--ui-foreground);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v-datepicker-menu .dp--preset-range:hover {
+    background-color: var(--ui-surface-hover);
+    color: var(--ui-foreground);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v-datepicker-menu .dp--overlay-cell-active:hover {
+    background-color: var(--ui-primary);
+    color: var(--ui-primary-foreground);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v-datepicker-menu .dp--month-year-select:hover {
+    background-color: var(--ui-surface-hover);
+    color: var(--ui-foreground);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v-datepicker-menu .dp--year-select:hover {
+    background-color: var(--ui-surface-hover);
+    color: var(--ui-foreground);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v-datepicker-menu .dp--date-hoverable:hover {
+    background-color: var(--ui-surface-hover);
+    color: var(--ui-foreground);
+  }
+}
+
+.v-datepicker-menu .dp--arrow-top {
+  background-color: var(--ui-surface-raised);
+  border-top-color: var(--ui-border);
+  border-left-color: var(--ui-border);
+}
+
+.v-datepicker-menu .dp--today {
+  color: color-mix(in oklch, var(--ui-warning) 90%, transparent);
+}
+
+.v-datepicker-menu .dp--cell-disabled {
+  color: color-mix(in oklch, var(--ui-foreground-muted) 80%, transparent);
+}
+
+.v-datepicker-menu .v-datepicker-calendar {
+  font-family: inherit;
+}

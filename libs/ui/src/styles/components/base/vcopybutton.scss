@@ -1,0 +1,51 @@
+.v-copy-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ui-space-xs);
+  border: none;
+  border-radius: var(--ui-radius);
+  background-color: transparent;
+  color: var(--ui-foreground-secondary);
+  cursor: pointer;
+  transition:
+    color var(--ui-duration-instant) var(--ui-ease-out),
+    background-color var(--ui-duration-instant) var(--ui-ease-out),
+    transform var(--ui-duration-fast) var(--ui-ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: var(--ui-surface-hover);
+      color: var(--ui-foreground);
+    }
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-ring);
+    outline-offset: 1px;
+  }
+
+  /* Press feedback: the button heard the click before the clipboard answers. */
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &--copied .v-copy-button__icon {
+    color: var(--ui-success);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-copy-button {
+    transition: none;
+
+    &:active {
+      transform: none;
+    }
+  }
+}

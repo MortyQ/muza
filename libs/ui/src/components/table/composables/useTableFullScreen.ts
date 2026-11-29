@@ -133,7 +133,13 @@ export interface UseTableFullScreenReturn {
 // KeepAlive handoff below possible: an incoming instance can claim the
 // existing session without registering (and leaking) a second, competing
 // modal id, and Escape only ever has one entry to close.
-const FULLSCREEN_MODAL_ID = "v-table-fullscreen";
+//
+// Exported so an overlay that must sit above a fullscreen table can read the
+// entry's live z-index: `useModalRegisterer().getZIndex.value(TABLE_FULLSCREEN_MODAL_ID)`.
+// Read it through `useModalRegisterer()`, never `useModal(id)`: `useModal`'s
+// default `autoUnregister: true` would delete this shared entry when the
+// caller unmounts.
+export const TABLE_FULLSCREEN_MODAL_ID = "v-table-fullscreen";
 
 // True while an outgoing (deactivated) instance has released its fullscreen
 // visuals but left the shared modal open, waiting to see whether an incoming
@@ -179,11 +185,15 @@ export const useTableFullScreen = (
   let suppressModalClose = false;
 
   // autoUnregister: false — this entry is shared for the app's lifetime (see
-  // FULLSCREEN_MODAL_ID above). If it auto-unregistered on unmount, one
+  // TABLE_FULLSCREEN_MODAL_ID above). If it auto-unregistered on unmount, one
   // instance being torn down could delete the entry a sibling instance still
   // relies on. A lingering entry with isOpen: false is harmless: openModals
   // filters on isOpen.
-  const { zIndex, open: openModal, close: closeModal } = useModal(FULLSCREEN_MODAL_ID, false);
+  const {
+    zIndex,
+    open: openModal,
+    close: closeModal,
+  } = useModal(TABLE_FULLSCREEN_MODAL_ID, false);
   const registerer = useModalRegisterer();
 
   // Sums the current `chromeRefs` heights. Safe to call before `isFullscreen`
@@ -361,7 +371,7 @@ export const useTableFullScreen = (
     const topOpenZIndex = Math.max(
       0,
       ...registerer.openModals.value
-        .filter(modal => modal.id !== FULLSCREEN_MODAL_ID)
+        .filter(modal => modal.id !== TABLE_FULLSCREEN_MODAL_ID)
         .map(modal => modal.zIndex),
     );
     if (topOpenZIndex > zIndex.value) return;

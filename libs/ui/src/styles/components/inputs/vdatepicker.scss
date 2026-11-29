@@ -7,6 +7,10 @@
   gap: var(--ui-space-xs);
   /* `width` prop, or full width when it is not given. */
   width: var(--v-datepicker-width, 100%);
+  /* The field's height, read by the input and by the resting label. */
+  --v-datepicker-field-h: var(--ui-control-h);
+  /* literal: --ui-text-base / --ui-text-xs (13 / 11), the resting label's scale */
+  --v-datepicker-label-scale: 1.1818;
 }
 
 /* ============================================
@@ -85,26 +89,43 @@
   }
 }
 
+/* The label moves by `transform` alone. Opening the calendar builds the menu on
+   the main thread, and a transition on `top`, `left` or `font-size` runs there
+   too: it froze for those frames and landed in one jump. A transform runs on the
+   compositor and keeps moving.
+
+   So the label is laid out once, at its raised spot and raised size, and the
+   resting state is that same box moved into the field and scaled up to the
+   field's type. Raised it ends at `scale(1)`, so the label on the border is the
+   crisp declared size, never a scaled one. Resting, from the raised box:
+   - x: 2rem − the control padding, which clears the calendar icon;
+   - y: the field's middle, less half the scaled line. */
 .v-datepicker-label {
   position: absolute;
-  top: 50%;
-  /* Clears the calendar icon while resting inside the field. */
-  left: 2rem;
+  top: 0;
+  left: var(--ui-control-px);
   z-index: 20;
-  max-width: calc(100% - 3rem);
+  /* The box is laid out at the raised size, so the resting limit is divided by the scale. */
+  max-width: calc((100% - 3rem) / var(--v-datepicker-label-scale));
   overflow: hidden;
-  font-size: var(--ui-text-base);
-  line-height: var(--ui-leading-base);
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-xs);
   color: var(--ui-foreground-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
-  transform: translateY(-50%);
+  transform-origin: left top;
+  transform:
+    translate(
+      calc(2rem - var(--ui-control-px)),
+      calc(
+        var(--v-datepicker-field-h) / 2
+        - var(--ui-leading-xs) / 2 * var(--v-datepicker-label-scale)
+      )
+    )
+    scale(var(--v-datepicker-label-scale));
   transition:
-    top var(--ui-duration-fast) var(--ui-ease-out),
-    left var(--ui-duration-fast) var(--ui-ease-out),
-    font-size var(--ui-duration-fast) var(--ui-ease-out),
-    line-height var(--ui-duration-fast) var(--ui-ease-out),
+    transform var(--ui-duration-fast) var(--ui-ease-out),
     color var(--ui-duration-instant) var(--ui-ease-out);
 }
 
@@ -115,12 +136,11 @@
 .v-datepicker-container--labelled:focus-within,
 .v-datepicker-container--labelled.v-datepicker-container--open {
   .v-datepicker-label {
-    top: 0;
-    left: var(--ui-control-px);
-    font-size: var(--ui-text-xs);
+    max-width: calc(100% - 3rem);
     font-weight: var(--ui-weight-medium);
-    line-height: var(--ui-leading-xs);
     color: var(--ui-foreground-secondary);
+    /* Centred on the top border, as before. */
+    transform: translate(0, -50%) scale(1);
   }
 
   .v-datepicker-legend {
@@ -235,59 +255,12 @@
 }
 
 /* ============================================
-   MAIN DATEPICKER — CSS VARIABLES MAPPING
+   MAIN DATEPICKER
+
+   The --dp-* mapping lives in vdatepicker-menu.scss: the menu is teleported to
+   <body>, so the variables have to be declared on it as well as on the field.
    ============================================ */
 .v-datepicker {
-  --dp-border-radius: var(--ui-radius-lg);
-  --dp-cell-border-radius: var(--ui-radius);
-  --dp-month-year-row-height: 2rem;
-  --dp-month-year-row-button-size: 2rem;
-  --dp-button-icon-height: 1rem;
-  --dp-cell-size: 2rem;
-  --dp-cell-padding: var(--ui-space-xs);
-  --dp-common-padding: var(--ui-space-md);
-  --dp-preview-font-size: var(--ui-text-xs);
-  --dp-time-font-size: var(--ui-text-base);
-
-  /* The field's height is set on `.dp--input` below rather than derived from
-     vertical padding, so it lands on the control scale exactly the way the
-     button and the plain field do. The padding that remains is horizontal only:
-     room for the calendar icon on the left and the clear button on the right. */
-  --dp-font-size: var(--ui-text-base);
-  --dp-input-padding: 0 var(--ui-space-3xl) 0 var(--ui-space-3xl);
-  --dp-input-icon-padding: var(--ui-space-3xl);
-  /* The menu's own action buttons, not the field. */
-  --dp-button-height: var(--ui-control-h-md);
-
-  /* Colors → --ui-* tokens */
-  --dp-background-color: var(--ui-input-bg);
-  --dp-text-color: var(--ui-foreground);
-  --dp-hover-color: var(--ui-surface-hover);
-  --dp-hover-text-color: var(--ui-foreground);
-  --dp-hover-icon-color: var(--ui-foreground);
-  --dp-primary-color: var(--ui-primary);
-  --dp-primary-disabled-color: var(--ui-primary-muted);
-  --dp-primary-text-color: var(--ui-primary-foreground);
-  --dp-secondary-color: var(--ui-foreground-subtle);
-  --dp-border-color: var(--ui-input-border);
-  --dp-menu-border-color: var(--ui-border);
-  --dp-border-color-hover: var(--ui-border-strong);
-  --dp-border-color-focus: var(--ui-primary);
-  --dp-disabled-color: var(--ui-border);
-  --dp-disabled-color-text: var(--ui-foreground-subtle);
-  --dp-scroll-bar-background: var(--ui-background);
-  --dp-scroll-bar-color: var(--ui-border-strong);
-  --dp-success-color: var(--ui-success);
-  --dp-success-color-disabled: var(--ui-success-subtle);
-  --dp-icon-color: var(--ui-foreground-muted);
-  --dp-danger-color: var(--ui-danger);
-  --dp-marker-color: var(--ui-danger);
-  --dp-tooltip-color: var(--ui-foreground-secondary);
-  --dp-highlight-color: var(--ui-primary-subtle);
-  --dp-range-between-dates-background-color: var(--ui-primary-subtle);
-  --dp-range-between-dates-text-color: var(--ui-primary);
-  --dp-range-between-border-color: var(--ui-primary-muted);
-
   width: 100%;
   /* Not `--dp-font-family: inherit`: a CSS-wide keyword on a custom property
      inherits the *property*, so it picked up the library's system-font default
@@ -305,7 +278,7 @@
    inside it.
    ============================================ */
 :deep(.dp--input) {
-  height: var(--ui-control-h);
+  height: var(--v-datepicker-field-h);
 }
 
 :deep(.dp--input-icon svg) {
@@ -314,7 +287,8 @@
 }
 
 /* Without a clear button the right-hand gutter is dead space. */
-.v-datepicker-no-clear {
+/* Two classes: it must outrank the shared mapping on `.v-datepicker.dp--main`. */
+.v-datepicker.v-datepicker-no-clear {
   --dp-input-padding: 0 var(--ui-control-px) 0 var(--ui-space-3xl);
 }
 
@@ -325,123 +299,16 @@
    font sizes, three padding quadruples and three icon sizes per size — is now
    one height each, because the padding and the type belong to the chrome.
    ============================================ */
-.v-datepicker--sm :deep(.dp--input) {
-  height: var(--ui-control-h-sm);
+.v-datepicker--sm {
+  --v-datepicker-field-h: var(--ui-control-h-sm);
 }
 
-.v-datepicker--md :deep(.dp--input) {
-  height: var(--ui-control-h-md);
+.v-datepicker--md {
+  --v-datepicker-field-h: var(--ui-control-h-md);
 }
 
-.v-datepicker--lg :deep(.dp--input) {
-  height: var(--ui-control-h-lg);
-}
-
-/* ============================================
-   VUEDATEPICKER INTERNAL OVERRIDES (:deep)
-   ============================================ */
-:deep(.dp--preset-dates) {
-  min-width: 140px;
-  width: 100%;
-  border-color: var(--ui-border);
-}
-
-:deep(.dp--disabled) {
-  background-color: color-mix(in oklch, var(--ui-surface-hover) 30%, transparent);
-  cursor: not-allowed;
-  color: var(--ui-foreground-muted);
-}
-
-:deep(.dp--menu) {
-  font-family: inherit;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius);
-  box-shadow: var(--ui-shadow-lg);
-}
-
-:deep(.dp--menu-inner),
-:deep(.dp--instance-calendar),
-:deep(.dp--overlay),
-:deep(.dp--overlay-relative) {
-  background-color: var(--ui-surface-raised);
-  border-radius: var(--ui-radius-xs);
-}
-
-:deep(.dp--menu-content-wrapper) {
-  background-color: var(--ui-surface-raised);
-  border-radius: var(--ui-radius-xs);
-  color: var(--ui-foreground);
-  border: none;
-}
-
-:deep(.dp--btn-base),
-:deep(.dp--preset-range),
-:deep(.dp--calendar-header-item),
-:deep(.dp--cell-inner),
-:deep(.dp--pointer .dp--future),
-:deep(.dp--overlay-cell),
-:deep(.dp--overlay-cell-pad) {
-  color: var(--ui-foreground);
-}
-
-:deep(.dp--overlay-cell-disabled) {
-  background-color: var(--ui-surface-raised);
-  color: color-mix(in oklch, var(--ui-foreground-muted) 50%, transparent);
-}
-
-:deep(.dp--range-between),
-:deep(.dp--cell-in-between) {
-  color: var(--ui-foreground-muted);
-  background-color: var(--ui-surface-hover);
-  border: none;
-}
-
-:deep(.dp--active),
-:deep(.dp--overlay-cell-active) {
-  color: var(--ui-primary-foreground);
-  background-color: var(--ui-primary);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :deep(.dp--overlay-cell:hover) {
-    background-color: var(--ui-surface-hover);
-    color: var(--ui-foreground);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :deep(.dp--preset-range:hover) {
-    background-color: var(--ui-surface-hover);
-    color: var(--ui-foreground);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :deep(.dp--overlay-cell-active:hover) {
-    background-color: var(--ui-primary);
-    color: var(--ui-primary-foreground);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :deep(.dp--month-year-select:hover) {
-    background-color: var(--ui-surface-hover);
-    color: var(--ui-foreground);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :deep(.dp--year-select:hover) {
-    background-color: var(--ui-surface-hover);
-    color: var(--ui-foreground);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :deep(.dp--date-hoverable:hover) {
-    background-color: var(--ui-surface-hover);
-    color: var(--ui-foreground);
-  }
+.v-datepicker--lg {
+  --v-datepicker-field-h: var(--ui-control-h-lg);
 }
 
 :deep(.dp--input) {
@@ -471,33 +338,6 @@
   cursor: not-allowed;
   background-color: transparent;
   color: var(--ui-foreground-disabled);
-}
-
-:deep(.dp--arrow-top) {
-  background-color: var(--ui-surface-raised);
-  border-top-color: var(--ui-border);
-  border-left-color: var(--ui-border);
-}
-
-:deep(.dp--today) {
-  color: color-mix(in oklch, var(--ui-warning) 90%, transparent);
-}
-
-:deep(.dp--cell-disabled) {
-  color: color-mix(in oklch, var(--ui-foreground-muted) 80%, transparent);
-}
-
-/* ============================================
-   MENU / INPUT CONTAINER
-   ============================================ */
-:deep(.v-datepicker-menu) {
-  box-shadow: var(--ui-shadow-lg);
-  border-radius: var(--ui-radius-lg);
-  overflow: hidden;
-}
-
-:deep(.v-datepicker-calendar) {
-  font-family: inherit;
 }
 
 :deep(.dp--input-wrap) {
@@ -559,6 +399,10 @@
   .error-slide-leave-to {
     transform: none;
   }
+
+  .v-datepicker-label {
+    transition: color var(--ui-duration-instant) var(--ui-ease-out);
+  }
 }
 
 /* The accent marks focus: the raised label takes it while the field is focused
@@ -566,4 +410,11 @@
 .v-datepicker-container--labelled:focus-within .v-datepicker-label,
 .v-datepicker-container--labelled.v-datepicker-container--open .v-datepicker-label {
   color: var(--ui-primary);
+}
+
+/* Drawn in the label and again, invisibly, in the legend, so the notch holds it.
+   It keeps the danger colour in every label state. */
+.v-datepicker-required {
+  margin-left: var(--ui-space-2xs);
+  color: var(--ui-danger);
 }

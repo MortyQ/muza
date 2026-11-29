@@ -31,6 +31,20 @@ describe("VSwitch", () => {
     expect(w.emitted("update:modelValue")?.[0]).toEqual([true]);
   });
 
+  it("keeps the box on the model when the parent refuses the change", async () => {
+    // A bound v-model whose handler keeps false: the parent refuses every change.
+    const w = sw({ modelValue: false, "onUpdate:modelValue": () => undefined });
+    const el = input(w).element as HTMLInputElement;
+
+    await input(w).setValue(true);
+    expect(w.emitted("update:modelValue")?.[0]).toEqual([true]);
+    expect(el.checked).toBe(false);
+
+    await input(w).setValue(true);
+    expect(w.emitted("update:modelValue")?.[1]).toEqual([true]);
+    expect(el.checked).toBe(false);
+  });
+
   it("emits false when switched off", async () => {
     const w = sw({ modelValue: true });
     await input(w).setValue(false);

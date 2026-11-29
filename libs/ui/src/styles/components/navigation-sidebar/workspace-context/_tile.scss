@@ -1,0 +1,44 @@
+// ── Workspace tile ─────────────────────────────────────────────────────────
+// Initials on an identity tone, cycled by index. Identity colour, like the avatar palette: the
+// accent here is outside the three accent roles on purpose (ui-component-migration § Accent roles).
+
+.v-workspace-context__tile {
+  --v-workspace-tile-tone: var(--ui-primary);
+  --v-workspace-tile-tone-deep: var(--ui-primary-hover);
+  --v-workspace-tile-fg: var(--ui-primary-foreground);
+
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: var(--ui-radius-lg);
+  background: linear-gradient(135deg, var(--v-workspace-tile-tone-deep), var(--v-workspace-tile-tone));
+  color: var(--v-workspace-tile-fg);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-strong);
+
+  &--sm {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: var(--ui-radius);
+  }
+
+  &--lg {
+    width: var(--ui-control-h-md);
+    height: var(--ui-control-h-md);
+  }
+
+  &--success {
+    --v-workspace-tile-tone: var(--ui-success);
+    --v-workspace-tile-tone-deep: var(--ui-success-hover);
+    --v-workspace-tile-fg: var(--ui-success-foreground);
+  }
+
+  &--warning {
+    --v-workspace-tile-tone: var(--ui-warning);
+    --v-workspace-tile-tone-deep: var(--ui-warning-hover);
+    --v-workspace-tile-fg: var(--ui-warning-foreground);
+  }
+}

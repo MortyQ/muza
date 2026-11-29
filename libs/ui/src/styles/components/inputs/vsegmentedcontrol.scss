@@ -10,7 +10,10 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: var(--ui-control-h);
+  /* The single-row height; a wrapping track derives its segments' height from it. */
+  --v-sc-h: var(--ui-control-h);
+
+  height: var(--v-sc-h);
   padding: var(--ui-space-2xs);
   gap: var(--ui-space-2xs);
   border-radius: var(--ui-radius-lg);
@@ -23,15 +26,15 @@
   /* Height only, as everywhere else on the scale: the padding and the type
      belong to the chrome, so two sizes differ in exactly one dimension. */
   &--sm {
-    height: var(--ui-control-h-sm);
+    --v-sc-h: var(--ui-control-h-sm);
   }
 
   &--md {
-    height: var(--ui-control-h-md);
+    --v-sc-h: var(--ui-control-h-md);
   }
 
   &--lg {
-    height: var(--ui-control-h-lg);
+    --v-sc-h: var(--ui-control-h-lg);
   }
 
   /* Each segment sits inside a VTooltip wrapper, so the wrapper is the flex item
@@ -57,6 +60,18 @@
   &--disabled {
     opacity: 0.5;
     pointer-events: none;
+  }
+
+  /* Wrapped: the track sizes to its rows, and every segment keeps the height it
+     has on a single row, the track's height less its padding and border. */
+  &--wrap {
+    flex-wrap: wrap;
+    max-width: 100%;
+    height: auto;
+
+    .v-tooltip {
+      height: calc(var(--v-sc-h) - 2 * var(--ui-space-2xs) - 2px); /* literal: 1px border × 2 */
+    }
   }
 }
 
@@ -102,6 +117,29 @@
 
   @media (prefers-reduced-motion: reduce) {
     &--ready {
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-out);
+    }
+  }
+}
+
+/* Wrapped, the segment can sit on any row: the pill follows it down and takes
+   its measured height instead of the single-row insets. */
+.v-segmented-control--wrap .v-sc__pill {
+  top: 0;
+  bottom: auto;
+  height: var(--v-sc-pill-h, 0);
+  transform: translate(var(--v-sc-pill-x, 0), var(--v-sc-pill-y, 0));
+
+  &.v-sc__pill--ready {
+    transition:
+      transform var(--ui-duration-fast) var(--ui-ease-in-out),
+      width var(--ui-duration-fast) var(--ui-ease-in-out),
+      height var(--ui-duration-fast) var(--ui-ease-in-out),
+      opacity var(--ui-duration-fast) var(--ui-ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &.v-sc__pill--ready {
       transition: opacity var(--ui-duration-fast) var(--ui-ease-out);
     }
   }

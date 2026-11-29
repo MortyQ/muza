@@ -254,16 +254,28 @@ export function useTableSelection(options: UseTableSelectionOptions): UseTableSe
       isRowSelectable(row),
     );
 
+    // Dependent mode cascades to descendants as a parent's own checkbox does (`toggleRow`), so
+    // collapsed parents take their rows with them. With `selectOnlyVisible` there is nothing to
+    // add: every visible descendant is already a row of `flattenedData`, and
+    // `getVisibleChildrenIds` would reach a collapsed parent's direct children.
+    const cascadeIds = (row: FlattenedRow): (string | number)[] => {
+      if (!isDependentMode.value || !config.value?.selectChildren) return [];
+      if (config.value.selectOnlyVisible) return [];
+      return getAllChildrenIds(row);
+    };
+
     if (headerState === "checked") {
       // Deselect all
       selectableRows.forEach((row) => {
         newSelectedIds.delete(rowId(row));
+        cascadeIds(row).forEach(id => newSelectedIds.delete(id));
       });
     }
     else {
       // Select all
       selectableRows.forEach((row) => {
         newSelectedIds.add(rowId(row));
+        cascadeIds(row).forEach(id => newSelectedIds.add(id));
       });
     }
 

@@ -107,10 +107,11 @@ describe("useColumnResize", () => {
   });
 
   describe("getGridTemplateWithCheckbox", () => {
-    it("prepends a track as wide as the row is tall by default", () => {
-      // VTable sets `--v-table-row-h` on the same grid, so the checkbox cell is square.
+    it("prepends a track as wide as the default row is tall", () => {
+      // VTable sets `--v-table-row-h-base` (the default row) on the same grid, so the checkbox
+      // cell is square at the default row and does not grow with `rowHeight`.
       expect(setup([{ key: "a", label: "A", width: "120px" }]).getGridTemplateWithCheckbox())
-        .toBe("var(--v-table-row-h) 120px");
+        .toBe("var(--v-table-row-h-base) 120px");
     });
 
     it("takes a custom width", () => {

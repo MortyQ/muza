@@ -1,3 +1,5 @@
+import { nextTick } from "vue";
+
 import { mount } from "@vue/test-utils";
 import { VueDatePicker } from "@vuepic/vue-datepicker";
 import { describe, expect, it } from "vitest";
@@ -43,6 +45,19 @@ describe("VDatepicker", () => {
         input: "v-datepicker-input",
       });
       expect(inner(w).attributes("menu-class-name")).toBeUndefined();
+    });
+
+    it("teleports the menu to the body, so an overflow ancestor cannot clip it", () => {
+      expect(inner(picker()).props().teleport).toBe("body");
+    });
+
+    it("lets a consumer's own teleport win", () => {
+      expect(inner(picker({ teleport: "#overlays" })).props().teleport).toBe("#overlays");
+      expect(inner(picker({ teleport: false })).props().teleport).toBe(false);
+    });
+
+    it("keeps an inline calendar in place", () => {
+      expect(inner(picker({ inline: true })).props().teleport).toBeUndefined();
     });
 
     it("adds the error class to the input once the field is invalid", () => {
@@ -163,5 +178,57 @@ describe("VDatepicker", () => {
       global: { stubs },
     });
     expect(w.attributes("data-testid")).toBeUndefined();
+  });
+});
+
+describe("VDatepicker required", () => {
+  const requiredRule = {
+    $error: false,
+    $errors: [],
+    $dirty: false,
+    $invalid: true,
+    $pending: false,
+    $touch: () => undefined,
+    $reset: () => undefined,
+    required: { $invalid: true },
+  };
+
+  it("draws an asterisk after the label, in the label and in the notch", () => {
+    const w = picker({ name: "Start", required: true });
+    expect(w.find(".v-datepicker-label").text()).toBe("Start*");
+    expect(w.find(".v-datepicker-label .v-datepicker-required").attributes("aria-hidden"))
+      .toBe("true");
+    expect(w.find(".v-datepicker-legend .v-datepicker-required").exists()).toBe(true);
+  });
+
+  it("infers it from a required rule, and an explicit false wins", () => {
+    expect(picker({ name: "Start", validation: requiredRule }).find(".v-datepicker-required")
+      .exists()).toBe(true);
+    expect(picker({ name: "Start", validation: requiredRule, required: false })
+      .find(".v-datepicker-required").exists()).toBe(false);
+  });
+
+  // The real library renders the input, so these mount it unstubbed.
+  const real = (props: Record<string, unknown>) =>
+    mount(VDatepicker, { props, global: { stubs: { Icon: true } } });
+  const dpInput = (w: ReturnType<typeof real>) => w.find("input.dp--input");
+
+  it("puts aria-required on the library's input", async () => {
+    const w = real({ name: "Start", required: true });
+    await nextTick();
+    expect(dpInput(w).attributes("aria-required")).toBe("true");
+  });
+
+  it("follows the prop when it changes", async () => {
+    const w = real({ name: "Start", required: true });
+    await nextTick();
+    await w.setProps({ required: false });
+    expect(dpInput(w).attributes("aria-required")).toBeUndefined();
+  });
+
+  it("announces nothing when not required", async () => {
+    const w = real({ name: "Start" });
+    await nextTick();
+    expect(dpInput(w).attributes("aria-required")).toBeUndefined();
   });
 });

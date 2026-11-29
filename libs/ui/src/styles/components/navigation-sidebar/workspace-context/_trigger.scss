@@ -1,0 +1,107 @@
+// ── Workspace trigger ──────────────────────────────────────────────────────
+// Primary tonal, the VButton recipe at the lg step. The tonal fill is "the workspace trigger" in
+// the accent-role exemptions.
+
+.v-workspace-context__trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--ui-space-md);
+  height: var(--ui-control-h-lg);
+  padding: 0 var(--ui-space-md) 0 var(--ui-space-xs);
+  border: 1px solid color-mix(in oklch, var(--ui-primary) 16%, transparent);
+  border-radius: var(--ui-radius-lg);
+  background-color: color-mix(in oklch, var(--ui-primary) 7%, transparent);
+  color: var(--ui-foreground);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--ui-duration-instant) var(--ui-ease-out),
+    border-color var(--ui-duration-instant) var(--ui-ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: color-mix(in oklch, var(--ui-primary) 26%, transparent);
+      background-color: color-mix(in oklch, var(--ui-primary) 11%, transparent);
+    }
+  }
+
+  &--open {
+    border-color: color-mix(in oklch, var(--ui-primary) 26%, transparent);
+    background-color: color-mix(in oklch, var(--ui-primary) 11%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-ring);
+    outline-offset: 2px;
+  }
+
+  // Rail: a square the size of the icon-only rows, tonal only on hover
+  &--collapsed {
+    justify-content: center;
+    width: var(--ui-control-h);
+    height: var(--ui-control-h);
+    padding: 0;
+    border-color: transparent;
+    background-color: transparent;
+  }
+}
+
+.v-workspace-context__trigger-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.v-workspace-context__trigger-label {
+  overflow: hidden;
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-strong);
+  line-height: var(--ui-leading-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v-workspace-context__trigger-user {
+  overflow: hidden;
+  color: var(--ui-foreground-muted);
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v-workspace-context__trigger-chevron {
+  flex-shrink: 0;
+  color: color-mix(in oklch, var(--ui-primary) 60%, transparent);
+  transition: transform var(--ui-duration-fast) var(--ui-ease-out);
+}
+
+.v-workspace-context__trigger--open .v-workspace-context__trigger-chevron {
+  transform: rotate(180deg);
+}
+
+// Collapse: leave instantly, so nothing reflows while the rail narrows.
+// Expand: fade in once the sidebar has widened — its width runs on --ui-duration-fast
+// (--sidebar-transition), so the delay is the same token.
+.v-workspace-context-fade-leave-active {
+  transition: none;
+}
+
+.v-workspace-context-fade-enter-active {
+  transition: opacity var(--ui-duration-fast) var(--ui-ease-out) var(--ui-duration-fast);
+}
+
+.v-workspace-context-fade-enter-from,
+.v-workspace-context-fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-workspace-context__trigger,
+  .v-workspace-context__trigger-chevron,
+  .v-workspace-context-fade-enter-active {
+    transition: none;
+  }
+}

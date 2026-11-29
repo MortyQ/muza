@@ -87,6 +87,20 @@
   border-bottom: 1px solid var(--ui-border);
 }
 
+/* With a subheader the divider moves under it, so the header and the subheader
+   read as one pinned block. Two classes, so the small-screen padding reset
+   below does not undo it. */
+.v-drawer__header.v-drawer__header--with-sub {
+  padding-bottom: var(--ui-space-lg);
+  border-bottom: 0;
+}
+
+.v-drawer__subheader {
+  flex-shrink: 0;
+  padding: 0 var(--ui-space-xl) var(--ui-space-xl);
+  border-bottom: 1px solid var(--ui-border);
+}
+
 .v-drawer__title {
   font-size: var(--ui-text-xl);
   font-weight: var(--ui-weight-strong);

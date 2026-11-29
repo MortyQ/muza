@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, ref, useId, useSlots } from "vue";
 import Multiselect from "vue-multiselect";
 
 import type { SelectOption } from "../../types/select";
+import { isFieldRequired } from "../../utils/required";
 import VIcon from "../base/VIcon.vue";
 
 // Use a typed instance that exposes the root element for DOM queries.
@@ -28,6 +29,7 @@ const {
   name = "",
   allowEmpty = false,
   noResultsText = "No results found",
+  required = undefined,
 } = defineProps<{
   modelValue?: SelectOption | SelectOption[] | null
   options?: SelectOption[]
@@ -49,6 +51,11 @@ const {
   allowEmpty?: boolean
   /** Empty-state text; override the `noResult` slot for richer content */
   noResultsText?: string
+  /**
+   * Marks the select required: an asterisk after the floating label and `aria-required`.
+   * VSelect takes no `validation`, so nothing is inferred: only an explicit `true` marks it.
+   */
+  required?: boolean
 }>();
 
 const emit = defineEmits<{
@@ -63,6 +70,9 @@ const emit = defineEmits<{
 const isFocused = ref(false);
 
 const hasFloatingLabel = computed(() => !!name);
+
+const isRequired = computed<boolean>(() => isFieldRequired(required, undefined));
+const showRequiredMark = computed<boolean>(() => hasFloatingLabel.value && isRequired.value);
 
 // The floating label is a sibling of the combobox, not its <label for>, so it names it by id.
 const labelId = `v-select-label-${useId()}`;
@@ -199,7 +209,11 @@ onBeforeUnmount(() => disableFloating());
       :class="{ 'v-select__label--active': isFocused || hasValue }"
       class="v-select__label"
     >
-      {{ name }}
+      {{ name }}<span
+        v-if="showRequiredMark"
+        aria-hidden="true"
+        class="v-select__required"
+      >*</span>
     </label>
 
     <!-- Multiselect input -->
@@ -207,6 +221,7 @@ onBeforeUnmount(() => disableFloating());
       ref="msRef"
       :allow-empty="allowEmpty"
       :aria-labelledby="hasFloatingLabel ? labelId : undefined"
+      :aria-required="isRequired || undefined"
       :clear-on-select="clearOnSelect"
       :close-on-select="closeOnSelect"
       :disabled="disabled"
@@ -273,7 +288,10 @@ onBeforeUnmount(() => disableFloating());
         :class="{ 'v-select__legend--visible': hasFloatingLabel && (hasValue || isFocused) }"
         class="v-select__legend"
       >
-        <span>{{ name }}</span>
+        <span>{{ name }}<span
+          v-if="showRequiredMark"
+          class="v-select__required"
+        >*</span></span>
       </legend>
     </fieldset>
   </div>

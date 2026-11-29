@@ -221,4 +221,25 @@ describe("VTooltip", () => {
     await reveal(w);
     expect(popper(w).attributes("style")).toContain("top");
   });
+
+  it("centres a narrow tooltip on its trigger, by its measured width", async () => {
+    // No minimum width is assumed: a 60px tooltip on top sits centred on a 40px trigger.
+    vi.useFakeTimers();
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: Element,
+    ) {
+      if (this.classList.contains("v-tooltip__popper")) {
+        return { left: 0, top: 0, right: 60, bottom: 30, width: 60, height: 30 } as DOMRect;
+      }
+      return { left: 500, top: 300, right: 540, bottom: 330, width: 40, height: 30 } as DOMRect;
+    });
+    const w = tooltip({ placement: "top" });
+    await reveal(w);
+    await w.vm.$nextTick();
+    await w.vm.$nextTick();
+
+    const style = (popper(w).element as HTMLElement).style;
+    expect(style.left).toBe("490px");
+    expect(style.top).toBe("262px");
+  });
 });

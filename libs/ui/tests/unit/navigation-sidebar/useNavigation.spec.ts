@@ -190,6 +190,70 @@ describe("useNavigation", () => {
     });
   });
 
+  describe("opt-in matching", () => {
+    const section = (matchNested?: boolean): SidebarNavItem[] => [
+      {
+        id: "analytics",
+        label: "Analytics",
+        children: [{ id: "reports", label: "Reports", to: { name: "reports" }, matchNested }],
+      },
+    ];
+
+    it("keeps a `matchNested` item lit on a details page nested under it", async () => {
+      const { result } = await nav(section(true), "/reports/42");
+      expect(result.activeItemId.value).toBe("reports");
+      expect([...result.activePathIds.value]).toEqual(["analytics", "reports"]);
+    });
+
+    it("never matches a nested route for an item that does not opt in", async () => {
+      const { result } = await nav(section(), "/reports/42");
+      expect(result.activeItemId.value).toBeNull();
+      expect(result.activePathIds.value.size).toBe(0);
+    });
+
+    it("lets an exact match beat a nested one", async () => {
+      const { result } = await nav([
+        ...section(true),
+        { id: "report", label: "Report 42", to: "/reports/42" },
+      ], "/reports/42");
+      expect(result.activeItemId.value).toBe("report");
+    });
+
+    it("lights an item on a sibling route named in `activeOn`, ancestors included", async () => {
+      const { result } = await nav([
+        {
+          id: "sales",
+          label: "Sales",
+          children: [{ id: "orders", label: "Orders", to: "/orders", activeOn: ["order-details"] }],
+        },
+      ], "/orders/7");
+      expect(result.activeItemId.value).toBe("orders");
+      expect([...result.activePathIds.value]).toEqual(["sales", "orders"]);
+    });
+
+    it("lets a nested match beat `activeOn`", async () => {
+      // `activeOn` is declared first, so a single scan would pick it; the nested pass runs first.
+      const { result } = await nav([
+        { id: "shortcut", label: "Shortcut", to: "/elsewhere", activeOn: ["report-details"] },
+        ...section(true),
+      ], "/reports/42");
+      expect(result.activeItemId.value).toBe("reports");
+    });
+
+    it("clears the highlight on a route no rule reaches", async () => {
+      const { result, router } = await nav([
+        ...section(true),
+        { id: "orders", label: "Orders", to: "/orders", activeOn: ["order-details"] },
+      ], "/reports/42");
+      expect(result.activeItemId.value).toBe("reports");
+
+      await router.push("/elsewhere");
+      await flushPromises();
+      expect(result.activeItemId.value).toBeNull();
+      expect(result.activePathIds.value.size).toBe(0);
+    });
+  });
+
   it("keeps two instances on one page apart", async () => {
     // No module-level state: the composable is called once per sidebar, and two
     // of them resolving against different menus must not see each other's match.

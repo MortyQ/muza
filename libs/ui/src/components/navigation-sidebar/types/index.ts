@@ -17,6 +17,18 @@ export interface SidebarNavItem {
   icon?: string
   /** Route destination */
   to?: RouteLocationRaw
+  /**
+   * Opt-in: also active while any route nested under `to` is open (matched by route name in
+   * `route.matched`), e.g. the tabs or details pages of a section. Exact matches still win.
+   * On a root-level route this lights the item up for the whole app.
+   */
+  matchNested?: boolean
+  /**
+   * Opt-in: route names on which this item is also highlighted although they are neither its own
+   * route nor nested under it, e.g. a details page that is a sibling of its list. Checked against
+   * `route.matched`, after the exact match and `matchNested`.
+   */
+  activeOn?: string[]
   /** Click handler (alternative to navigation) */
   onClick?: () => void
   /** Child navigation items (creates collapsible menu) */

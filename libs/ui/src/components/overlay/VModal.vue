@@ -20,6 +20,7 @@ interface FooterActionsConfig {
 const {
   id,
   title = "",
+  description = undefined,
   showCloseButton = true,
   closeOnBackdrop = true,
   closeOnEscape = true,
@@ -29,6 +30,8 @@ const {
 } = defineProps<{
   id: string
   title?: string
+  /** One secondary line under the title, referenced by `aria-describedby`. */
+  description?: string
   showCloseButton?: boolean
   closeOnBackdrop?: boolean
   closeOnEscape?: boolean
@@ -46,6 +49,7 @@ const emit = defineEmits<{
 const { isOpen, close, zIndex } = useModal(id);
 
 const titleId = `v-modal-title-${useId()}`;
+const descriptionId = `v-modal-description-${useId()}`;
 const { trapTab } = useDialogFocus(isOpen, useTemplateRef<HTMLElement>("dialog"));
 
 const DEFAULT_FOOTER_ACTIONS: Required<FooterActionsConfig> = {
@@ -92,6 +96,7 @@ const handleKeydown = (event: KeyboardEvent) => {
       >
         <div
           ref="dialog"
+          :aria-describedby="description ? descriptionId : undefined"
           :aria-labelledby="title ? titleId : undefined"
           :class="`v-modal__container--${maxWidth}`"
           aria-modal="true"
@@ -103,18 +108,27 @@ const handleKeydown = (event: KeyboardEvent) => {
         >
           <!-- Header -->
           <div
-            v-if="title || showCloseButton || $slots.header"
+            v-if="title || description || showCloseButton || $slots.header"
             class="v-modal__header"
           >
-            <slot name="header">
-              <h3
-                v-if="title"
-                :id="titleId"
-                class="v-modal__title"
+            <div class="v-modal__heading">
+              <slot name="header">
+                <h3
+                  v-if="title"
+                  :id="titleId"
+                  class="v-modal__title"
+                >
+                  {{ title }}
+                </h3>
+              </slot>
+              <p
+                v-if="description"
+                :id="descriptionId"
+                class="v-modal__description"
               >
-                {{ title }}
-              </h3>
-            </slot>
+                {{ description }}
+              </p>
+            </div>
             <button
               v-if="showCloseButton"
               aria-label="Close modal"

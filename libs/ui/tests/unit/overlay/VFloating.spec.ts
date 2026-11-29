@@ -219,3 +219,48 @@ describe("VFloating listener teardown", () => {
     remove.mockRestore();
   });
 });
+
+describe("VFloating teleported position", () => {
+  // jsdom has no layout: the trigger's rect and the content's width are stubbed. Its window is
+  // 1024px wide.
+  const openAt = async (
+    placement: string,
+    triggerLeft: number,
+    triggerRight: number,
+    contentWidth: number,
+  ) => {
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(contentWidth);
+    const w = mount(VFloating, {
+      props: { items: ITEMS, teleport: true, placement },
+      slots: { trigger: "<button class='trig'>Open</button>" },
+      global: { stubs },
+      attachTo: document.body,
+    });
+    vi.spyOn(trigger(w).element, "getBoundingClientRect").mockReturnValue(
+      { left: triggerLeft, right: triggerRight, top: 0, bottom: 20 } as DOMRect,
+    );
+    await trigger(w).trigger("click");
+    await w.vm.$nextTick();
+    await w.vm.$nextTick();
+    const left = document.body.querySelector<HTMLElement>(".v-floating-content")?.style.left;
+    w.unmount();
+    vi.restoreAllMocks();
+    return left;
+  };
+
+  it("aligns the right edge to the trigger when there is room", async () => {
+    expect(await openAt("bottom-right", 500, 600, 440)).toBe("160px");
+  });
+
+  it("leaves content that touches the left edge where it is", async () => {
+    expect(await openAt("bottom-left", 0, 100, 200)).toBe("0px");
+  });
+
+  it("keeps content that would start off screen inside the viewport", async () => {
+    expect(await openAt("bottom-right", 300, 400, 440)).toBe("8px");
+  });
+
+  it("pulls content back from the right edge of the viewport", async () => {
+    expect(await openAt("bottom-left", 700, 800, 440)).toBe("576px");
+  });
+});

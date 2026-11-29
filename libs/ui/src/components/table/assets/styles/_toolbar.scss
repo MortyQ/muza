@@ -53,7 +53,8 @@
   align-items: center;
   flex: 1 1 18.75rem;
   min-width: 9.375rem;
-  max-width: 25rem;
+  // Narrow enough that a `toolbar-filters` slot sits right beside the search.
+  max-width: 17.5rem;
 }
 
 .v-toolbar-export-dropdown {

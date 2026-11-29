@@ -8,10 +8,11 @@
 // ════════════════════════════════════════════════════════════════
 //
 // The row is a container for a control: `DEFAULT_ROW_HEIGHT` (constants.ts)
-// is `--ui-control-h-lg`, a 30px control plus air. VTable hands the number to
-// CSS as `--v-table-row-h`; everything vertical below is solved from it, so a
-// denser `rowHeight` rescales the cell, the header and the total together.
-// The `1px` in each solve is the cell's bottom border.
+// is `--ui-control-h-lg`, a 30px control plus air. VTable hands `rowHeight` to
+// CSS as `--v-table-row-h`, and the cell and the total row are solved from it.
+// The header and the checkbox column are solved from `--v-table-row-h-base`,
+// the default row, so a `rowHeight` raised for two-line cells grows the body
+// rows only. The `1px` in each solve is the cell's bottom border.
 
 // A line of body text centred in the row
 $table-cell-padding-y: calc((var(--v-table-row-h) - var(--ui-leading-base) - 1px) / 2);
@@ -21,7 +22,7 @@ $table-cell-padding-x: var(--ui-space-lg);
 $table-cell-gap: var(--ui-control-gap);
 
 // The header sits one step below the row: smaller, uppercase type needs less air
-$table-header-height: calc(var(--v-table-row-h) - var(--ui-space-xs));
+$table-header-height: calc(var(--v-table-row-h-base) - var(--ui-space-xs));
 $table-header-padding-x: var(--ui-space-lg);
 // Narrower on the right, where the sort icon and the resize handle sit
 $table-header-padding-right: var(--ui-space-md);

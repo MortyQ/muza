@@ -4,7 +4,7 @@ import { ref, computed, nextTick, onMounted, onBeforeUnmount, useTemplateRef } f
 import VIcon from "../base/VIcon.vue";
 
 // Types
-interface FloatingItem {
+export interface FloatingItem {
   label: string
   value: string | number
   icon?: string
@@ -15,7 +15,7 @@ interface FloatingItem {
 
 type Placement = "bottom-left" | "bottom-right" | "top-left" | "top-right";
 
-interface Props {
+export interface Props {
   // Common props
   placement?: Placement
   teleport?: boolean
@@ -62,6 +62,9 @@ const {
 } = defineProps<Props>();
 
 const emit = defineEmits<Emits>();
+
+// The smallest gap left between teleported content and the viewport edge.
+const VIEWPORT_MARGIN = 8;
 
 // State
 const isOpen = ref(false);
@@ -171,6 +174,11 @@ const updatePosition = () => {
     else {
       left = triggerRect.right - width;
     }
+
+    // A wide popover aligned to a trigger near an edge would start off screen. Content that
+    // already fits is left where it is.
+    if (left + width > window.innerWidth) left = window.innerWidth - width - VIEWPORT_MARGIN;
+    if (left < 0) left = VIEWPORT_MARGIN;
 
     floatingPosition.value.top = top;
     floatingPosition.value.left = left;

@@ -58,6 +58,12 @@ describe.each(THEME_CASES)("table tokens — %s theme", (theme) => {
         .toBe(tokenAsValue("border-top-left-radius", "--ui-radius-2xl"));
     });
 
+    it("rests the wrapper at card elevation", async () => {
+      // A table at rest is a card: `-sm`. `-lg` is for what floats above it.
+      expect((await styleOf(".v-table-wrapper")).boxShadow)
+        .toBe(tokenAsValue("box-shadow", "--ui-shadow-sm"));
+    });
+
     it("borders the wrapper on the subtle border token", async () => {
       expect((await styleOf(".v-table-wrapper")).borderTopColor)
         .toBe(tokenAsColor("--ui-border-subtle"));

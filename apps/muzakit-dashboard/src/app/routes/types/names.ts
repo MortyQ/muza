@@ -4,30 +4,10 @@ export const RouteNames = {
   AUTH: "Auth",
   NOT_FOUND: "NotFound",
   FORBIDDEN: "Forbidden",
-  ANALYTICS: "Analytics",
-
-  // Reports group (level 2)
-  REPORTS_OVERVIEW: "ReportsOverview",
-  REPORTS_MONTHLY: "ReportsMonthly",
-  REPORTS_CUSTOM: "ReportsCustom",
-
-  // Reports/Quarterly sub-group (level 3)
-  REPORTS_QUARTERLY_Q1: "ReportsQuarterlyQ1",
-  REPORTS_QUARTERLY_Q2: "ReportsQuarterlyQ2",
-
-  // Settings group (level 2)
-  SETTINGS_PROFILE: "SettingsProfile",
-  SETTINGS_TEAM: "SettingsTeam",
-  SETTINGS_BILLING: "SettingsBilling",
-
-  // Settings/Account sub-group (level 3)
-  SETTINGS_ACCOUNT_SECURITY: "SettingsAccountSecurity",
-  SETTINGS_ACCOUNT_NOTIFICATIONS: "SettingsAccountNotifications",
+  PROFILE: "Profile",
 
   // Root level
   INTEGRATIONS: "Integrations",
-  TABLE_DEMO: "TableDemo",
-  COMPONENTS_DEMO: "ComponentsDemo",
 } as const;
 
 export type RouteNames = (typeof RouteNames)[keyof typeof RouteNames];

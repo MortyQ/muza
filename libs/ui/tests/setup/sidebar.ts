@@ -80,6 +80,16 @@ export const NAV_ROUTES: RouteRecordRaw[] = [
   { path: "/catalog/media/images", name: "images", component: RouteStub },
   { path: "/catalog/media/videos", name: "videos", component: RouteStub },
   { path: "/elsewhere", name: "elsewhere", component: RouteStub },
+  // Opt-in matching (`matchNested`, `activeOn`): a details page nested under its section, and a
+  // details page that is a sibling of its list.
+  {
+    path: "/reports",
+    name: "reports",
+    component: RouteStub,
+    children: [{ path: ":id", name: "report-details", component: RouteStub }],
+  },
+  { path: "/orders", name: "orders", component: RouteStub },
+  { path: "/orders/:id", name: "order-details", component: RouteStub },
   { path: "/:pathMatch(.*)*", name: "not-found", component: RouteStub },
 ];
 

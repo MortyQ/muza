@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 
 const SRC = resolve(__dirname, "../src");
 const UNIT = resolve(__dirname, "unit");
-const CATEGORIES = ["base", "feedback", "inputs", "layout", "overlay"] as const;
+const CATEGORIES = ["base", "feedback", "inputs", "layout", "overlay", "media"] as const;
 
 interface ComponentFile {
   name: string

@@ -1,0 +1,195 @@
+// ── Workspace menu ─────────────────────────────────────────────────────────
+// The panel draws its own rounded, elevated surface; VFloating's wrapper behind it is made
+// transparent by vworkspacecontext-floating.scss.
+
+.v-workspace-context__menu {
+  width: 16rem;
+  padding: var(--ui-space-xs);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-xl);
+  background-color: var(--ui-surface-overlay);
+  box-shadow: var(--ui-shadow-lg);
+  color: var(--ui-foreground);
+  transform-origin: left top;
+
+  &--up {
+    transform-origin: left bottom;
+  }
+
+  &--right {
+    transform-origin: right top;
+  }
+
+  &--up.v-workspace-context__menu--right {
+    transform-origin: right bottom;
+  }
+}
+
+.v-workspace-context__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-md);
+  padding: var(--ui-space-sm) var(--ui-space-sm) var(--ui-space-md);
+
+  &--button {
+    width: 100%;
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-lg);
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color var(--ui-duration-instant) var(--ui-ease-out),
+      border-color var(--ui-duration-instant) var(--ui-ease-out);
+
+    &:focus-visible {
+      outline: 2px solid var(--ui-ring);
+      outline-offset: -2px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: color-mix(in oklch, var(--ui-foreground) 8%, transparent);
+        background-color: color-mix(in oklch, var(--ui-foreground) 4%, transparent);
+      }
+    }
+  }
+}
+
+.v-workspace-context__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.v-workspace-context__title {
+  overflow: hidden;
+  font-size: var(--ui-text-base);
+  font-weight: var(--ui-weight-strong);
+  line-height: var(--ui-leading-base);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v-workspace-context__caption {
+  overflow: hidden;
+  color: var(--ui-foreground-muted);
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v-workspace-context__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2xs);
+  margin-top: var(--ui-space-xs);
+  padding-top: var(--ui-space-xs);
+  border-top: 1px solid var(--ui-border-subtle);
+}
+
+.v-workspace-context__heading {
+  padding: var(--ui-space-xs) var(--ui-space-sm) var(--ui-space-2xs);
+  color: var(--ui-foreground-muted);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-strong);
+  letter-spacing: var(--ui-tracking-caps);
+  text-transform: uppercase;
+}
+
+// A ghost VButton row, as in the sidebar flyout
+.v-workspace-context__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-control-gap);
+  width: 100%;
+  min-height: var(--ui-control-h);
+  padding: 0 var(--ui-space-sm);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-lg);
+  background: transparent;
+  color: var(--ui-foreground-secondary);
+  font-size: var(--ui-text-base);
+  font-weight: var(--ui-weight-regular);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--ui-duration-instant) var(--ui-ease-out),
+    color var(--ui-duration-instant) var(--ui-ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      border-color: color-mix(in oklch, var(--ui-foreground) 8%, transparent);
+      background-color: color-mix(in oklch, var(--ui-foreground) 4%, transparent);
+      color: var(--ui-foreground);
+    }
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &[aria-current="true"] {
+    color: var(--ui-foreground);
+    font-weight: var(--ui-weight-medium);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-ring);
+    outline-offset: -2px;
+  }
+
+  &--user {
+    gap: var(--ui-space-md);
+    padding-block: var(--ui-space-sm);
+  }
+
+  &--danger {
+    color: var(--ui-danger);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        border-color: color-mix(in oklch, var(--ui-danger) 16%, transparent);
+        background-color: color-mix(in oklch, var(--ui-danger) 9%, transparent);
+        color: var(--ui-danger);
+      }
+    }
+  }
+}
+
+.v-workspace-context__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v-workspace-context__check {
+  flex-shrink: 0;
+  color: var(--ui-primary);
+}
+
+.v-workspace-context__arrow {
+  flex-shrink: 0;
+  color: var(--ui-foreground-subtle);
+  transition: transform var(--ui-duration-fast) var(--ui-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v-workspace-context__head--button:hover .v-workspace-context__arrow,
+  .v-workspace-context__item--user:hover .v-workspace-context__arrow {
+    transform: translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-workspace-context__head--button,
+  .v-workspace-context__item,
+  .v-workspace-context__arrow {
+    transition: none;
+  }
+}

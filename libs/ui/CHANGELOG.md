@@ -15,11 +15,33 @@
   - `toolbar-filters` and `toolbar-column-actions` slots. Filters sit on the left after the search; column actions sit on the right, before the column buttons.
   - `defineExpose({ visibleColumns })`: the columns as the user sees them, after column setup or the picker and the storage restore.
   - A column pin button in each header when highlighting is on. The row pin already existed.
+  - `tableHeight(offset, { vh, pagination, toolbar })`, with `TABLE_TOOLBAR_HEIGHT` (63) and `TABLE_PAGINATION_HEIGHT` (47) and the `TableHeightOptions` type: a `height` for a table that fills the viewport minus the page chrome, with the table's own toolbar row and pagination bar budgeted. A browser contract pins both constants to the rendered bars.
+  - `TABLE_FULLSCREEN_MODAL_ID`, the registry id a fullscreen table registers under, so an overlay can read its live z-index through `useModalRegisterer().getZIndex`.
+- **`VWorkspaceContext`**, the sidebar's workspace and account menu, for the `#subtitle-block` slot (ported from so-platform core). Two data formats: a single `items` list under `switchHeading`, shown with two or more entries, or ordered `sections`, each a `switch` or `link` variant with its own heading, caption and optional section-level `activeId`. Sections and entries that name a `permission` show only when the host's `canAccess` grants it, and are hidden when no check is given. It emits `switch` (single list), `select` (section id, entry id), `profile`, `head-click` (with `headClickable`) and `logout`, always after the menu has closed, and has a `menu-footer` slot. Also `collapsed`, `placement`, `switching` and `activeLabel`. New types: `WorkspaceContextItem`, `WorkspaceContextUser`, `WorkspaceContextPlacement`, `WorkspaceContextSection`, `WorkspaceContextSectionItem`, `WorkspaceContextSectionVariant`.
+- **`SidebarNavItem.matchNested` and `SidebarNavItem.activeOn`**, both opt-in. `matchNested` keeps an item lit while any route nested under its named route is open; `activeOn` names extra routes (a sibling details page) it stays lit on. An exact match still wins, then `matchNested`, then `activeOn`. An item that sets neither resolves exactly as before.
 - **Tokens**:
   - `--ui-weight-regular` (450), `--ui-weight-medium` (500) and `--ui-weight-strong` (600);
   - `--ui-text-2xl` / `--ui-text-3xl` and their `--ui-leading-*`, for headline figures only.
+- **Ported from so-platform core** (`port-core-components`):
+  - `VPageLoader`: a whole-page or in-box wait. It holds back 150ms so fast loads never flash, and a loader that takes over from another continues the same animation frame.
+  - `VStepper`: step progress in `default` and `inline` sizes, with a `complete` state and `active`, `loading` and `error` statuses. With `v-model` it also navigates: Back, Skip and Next, a `beforeNext` guard, `optional` / `valid` / `invalidText` steps, clickable done steps, `sticky`, and the `meta`, `back`, `skip`, `next` and `navigation` slots.
+  - `VSideDock`: a non-modal panel docked to the right edge, collapsed to a strip with a badge and a status dot. It opens as a column, an overlay or a full-screen sheet depending on width, with `v-model:open` and `keepMounted`.
+  - `VActionMenu`, a keyboard-navigable action menu; `VLightbox`, a full-size image or video preview that stacks through the modal registry and traps focus; `VBulkActionBar`, a floating bar for a table selection that stacks above a fullscreen table; `VUnsavedChangesModal`, a controlled "discard changes?" dialog.
+  - `VFileCard` and `VFileTypeIcon`, in a new `media` category: a file or media tile with a preview, overlay actions, selection and a menu.
+  - `VFilterPopover`, `VBulkInput` + `VBulkInputEditor` with their list parsing helpers, and `VCopyButton`.
+  - Tokens `--ui-media-scrim` and `--ui-media-foreground`: controls over a photo or video, the same in both themes.
+  - `required` on `VInput`, `VSelect` and `VDatepicker`: an asterisk in the label and `aria-required`. A `required` rule on `validation` implies it (`isFieldRequired`).
+  - `attachedEnd` on `VInput`, `wrap` on `VSegmentedControl`, `tone` on `VAvatar`, `#actions` and `#title` on `VAccordion`, `#subheader` on `VDrawer`, `description` on `VModal` (wired to `aria-describedby`).
+  - `VTab`: route mode (`to` on every tab), a `count` pill per tab, `reset`, `actionsTargetId`, and an exposed `activeTabId` that always names a valid tab and is passed to `tabs-right`.
 
 ### Changed
+
+- **BREAKING (behaviour) — `VTab` keyboard model is manual activation**: arrow keys, Home and End only move focus; Enter or Space selects. Tab and panel ids are namespaced per instance (no more bare `tab-<id>`, which collided with the hash). The loading skeleton shows only while there are no tabs; with tabs, a loader fills an empty panel.
+- **`VDatepicker`**: the menu teleports to `body`, so a modal body no longer clips it (its `--dp-*` variables are scoped to the menu); the floating label moves by transform only.
+- **`VFloating`** clamps teleported content horizontally 8px inside the viewport. **`VTooltip`** positions by its measured width; `MIN_TOOLTIP_WIDTH` is gone.
+- **`VSwitch`** is fully controlled: when the parent refuses a change, the box stays on the model value.
+- **`VSelect`**: a disabled option keeps the list's surface instead of vue-multiselect's light-grey fill.
+- **`NavigationGuardModal`** renders through `VUnsavedChangesModal` and stacks through the modal registry instead of a fixed `z-index: 50`. Its API is unchanged.
 
 - **The palette is so-platform's**: sky for the accent, slate for every neutral, and green, amber, red and cyan for the statuses, in both themes. No token was added, renamed or removed; every colour token has a new value. Where so-platform's own pair fails WCAG, the value moves one step: the light accent is sky-700, the light statuses and warning are their 700 step, muted text sits at the lightest slate that reaches 4.5:1, and the field border is slate-300 / slate-600, a quiet edge kept below 3:1 on purpose. The segmented control's pill is now a primary tint with an inset primary line. In the dark theme every `*-foreground` is now dark (slate-900) on the light fills, and `-hover` is the lighter 300 step. The fallbacks in `tokens.css` are the light theme's values, so a consumer without the theme renders the same palette.
 - **BREAKING — `VTag` defaults to the `neutral` tone** (was `primary`), and `VInfoNotice` to `info` (was `primary`): the accent is opt-in through `color="primary"` / `tone="primary"`.
@@ -48,9 +70,15 @@
   - Weight is medium, with tabular digits.
   - **Class names changed.** `vtag--soft-primary` is now `vtag--soft vtag--tone-primary`. The root carries `data-tone` and `data-variant`. The `customColor` property is now `--v-tag-custom`, not `--_tag-color`. CSS that targeted the old classes needs updating.
   - The status name is `danger`. `error` and `gray` still work, as aliases of `danger` and `neutral`.
+- **BREAKING (behaviour) — `VTable`'s `#empty-state` replaces the default empty copy** instead of being appended under it. When the slot's content renders nothing (a falsy `v-if`), the default icon, title and description show. Standalone `TableEmptyState` treats its default slot the same way. The `.v-table-empty-state-slot` wrapper is gone; it rendered, with its top margin, on every empty table. **Migration:** a slot that added a call to action under the default copy now has to carry the copy too.
 - **`VTable`**:
   - A first load with no rows draws twelve skeleton rows at the row height instead of a spinner. A refetch over rows already shown keeps the dimmed overlay.
   - The scroll container carries `aria-busy`.
+  - The table rests at card elevation: the wrapper takes `--ui-shadow-sm` (was `--ui-shadow-lg`), as a resting card should. Menus, column dialogs and the export dropdown keep `-lg`.
+  - The scrollbar thumb stays visible while the pointer is on it or drags it, on an idle table too (Safari). The scroll listener is passive.
+  - The toolbar search column stops at 280px (was 400px), so a `toolbar-filters` slot sits right beside it. In a toolbar 500px wide or narrower the search still takes the full row.
+  - `rowHeight` sizes body rows only. The header and the checkbox column stay at the default row's size (36px and 40px) whatever `rowHeight` is; they used to follow it. The total row still follows `rowHeight`. At the default row nothing moves.
+  - Moving from so-platform core: there is no `modern` prop on `VTable`, `DeltaValue` or `TablePeriodSelect`, and no `provideCoreDefaults`; this table has one look, core's modern one. Delete `:modern`, and import `tableHeight` / `TABLE_FULLSCREEN_MODAL_ID` from `@muzakit/ui`.
 - **`DeltaIndicator` / `DeltaValue`** roll their figures through `VCount` and use tabular digits.
 - **`VProgressBar`** is now a bare bar, in line with `VStat` and `VSkeleton`:
   - **It draws no card.** The border, shadow, surface and 200px minimum width are gone. Wrap it in `VCard` where the card was wanted.
@@ -90,6 +118,7 @@
 
 ### Fixed
 
+- `VTable` select-all cascades in dependent mode (`selectionMode: "dependent"`, `selectChildren`). With parents collapsed, the header checkbox selects and clears each parent's descendants too, as the parent's own checkbox does; it used to take only the parents. With `selectOnlyVisible`, only the rows on screen are taken.
 - `VTable` no longer shows "No data to display" while its first load is still running.
 - `VTable` with `highlight` on no longer renders at 38% opacity before anything is pinned. Rows and columns dim only while a row or a column is pinned.
 - `VTable`, sorting and paging:

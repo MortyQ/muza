@@ -434,3 +434,13 @@
     transition: color var(--ui-duration-instant) var(--ui-ease-out);
   }
 }
+
+/* ============================================
+   REQUIRED MARK
+
+   Drawn in the label and again, invisibly, in the legend, so the notch holds it.
+   ============================================ */
+.v-select__required {
+  margin-left: var(--ui-space-2xs);
+  color: var(--ui-danger);
+}

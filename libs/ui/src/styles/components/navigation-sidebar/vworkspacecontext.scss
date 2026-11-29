@@ -1,0 +1,13 @@
+// ── VWorkspaceContext root ─────────────────────────────────────────────────
+// The trigger fills the #subtitle-block slot; `.sidebar-context` supplies the side padding and
+// centres it in the collapsed rail. Doubled with VFloating's own root class so it outranks that
+// inline-block.
+
+.v-floating.v-workspace-context {
+  display: block;
+  width: 100%;
+
+  &.v-workspace-context--collapsed {
+    width: auto;
+  }
+}

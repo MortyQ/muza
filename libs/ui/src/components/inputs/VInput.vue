@@ -4,6 +4,7 @@ import { ref, computed, useId, useSlots, useTemplateRef, watch } from "vue";
 import { useDebounceFn } from "@vueuse/core";
 
 import type { FieldValidation } from "../../types/validation";
+import { isFieldRequired } from "../../utils/required";
 import VIcon from "../base/VIcon.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -24,6 +25,8 @@ const {
   textarea = false,
   rows = 4,
   showClearButton: showClearButtonProp = true,
+  required = undefined,
+  attachedEnd = false,
 } = defineProps<{
   name?: string
   type?: "text" | "password" | "email" | "number" | "search" | "tel" | "url" | "date"
@@ -50,6 +53,13 @@ const {
   textarea?: boolean
   rows?: number
   showClearButton?: boolean
+  /**
+   * Marks the field required: an asterisk after the label and `aria-required`. Left unset it is
+   * inferred from a `required` rule on `validation`; `false` hides it for a conditional rule.
+   */
+  required?: boolean
+  /** Squares the end corners, so a control (a button) can sit flush against the field. */
+  attachedEnd?: boolean
 }>();
 
 const emit = defineEmits<{ clear: [] }>();
@@ -57,6 +67,9 @@ const emit = defineEmits<{ clear: [] }>();
 const model = defineModel<string | number | undefined>();
 
 const hasError = computed(() => !!(validation?.$error || error));
+const isRequired = computed<boolean>(() => isFieldRequired(required, validation));
+// The asterisk belongs to the label: without a `name` there is nothing to draw it after.
+const showRequiredMark = computed<boolean>(() => !!name && isRequired.value);
 const errorMessage = computed(() =>
   String(validation?.$errors?.[0]?.$message ?? error ?? ""),
 );
@@ -153,7 +166,7 @@ const computedPlaceholder = computed(() => {
 </script>
 
 <template>
-  <div class="v-input-wrapper">
+  <div :class="['v-input-wrapper', { 'v-input--attached-end': attachedEnd }]">
     <!-- Input Container -->
     <div class="v-input-container">
       <!-- Floating Label -->
@@ -170,7 +183,11 @@ const computedPlaceholder = computed(() => {
         ]"
         :for="inputId"
       >
-        {{ name }}
+        {{ name }}<span
+          v-if="showRequiredMark"
+          aria-hidden="true"
+          class="v-input-required"
+        >*</span>
       </label>
 
       <!-- Left Icon -->
@@ -205,6 +222,7 @@ const computedPlaceholder = computed(() => {
         :aria-describedby="hasError ? `${inputId}-error`
           : helperText ? `${inputId}-helper` : undefined"
         :aria-invalid="hasError || undefined"
+        :aria-required="isRequired || undefined"
         :class="[
           'v-input-field',
           sizeClass,
@@ -284,7 +302,10 @@ const computedPlaceholder = computed(() => {
         <legend
           :class="['v-legend', { 'v-legend--visible': name && (hasValue || isFocused) }]"
         >
-          <span>{{ name }}</span>
+          <span>{{ name }}<span
+            v-if="showRequiredMark"
+            class="v-input-required"
+          >*</span></span>
         </legend>
       </fieldset>
     </div>

@@ -1,9 +1,9 @@
 import authRoutes from "@/app/routes/paths/authRoutes";
 import coreRoutes from "@/app/routes/paths/coreRoutes";
-import mockRoutes from "@/app/routes/paths/mockRoutes";
+import docsRoutes from "@/app/routes/paths/docsRoutes";
 
 export default [
   ...authRoutes,
   ...coreRoutes,
-  ...mockRoutes,
+  ...docsRoutes,
 ];

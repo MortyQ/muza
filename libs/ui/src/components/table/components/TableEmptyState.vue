@@ -11,37 +11,32 @@ defineProps<{
 <template>
   <div class="v-table-empty-state">
     <div class="v-table-empty-state-content">
-      <div
-        v-if="icon"
-        class="v-table-empty-state-icon"
-      >
-        <VIcon
-          :icon="icon"
-          :size="40"
-        />
-      </div>
+      <!-- Slot content replaces the copy; a slot that renders only comments keeps it -->
+      <slot>
+        <div
+          v-if="icon"
+          class="v-table-empty-state-icon"
+        >
+          <VIcon
+            :icon="icon"
+            :size="40"
+          />
+        </div>
 
-      <h3
-        v-if="title"
-        class="v-table-empty-state-title"
-      >
-        {{ title }}
-      </h3>
+        <h3
+          v-if="title"
+          class="v-table-empty-state-title"
+        >
+          {{ title }}
+        </h3>
 
-      <p
-        v-if="description"
-        class="v-table-empty-state-description"
-      >
-        {{ description }}
-      </p>
-
-      <!-- Custom content slot -->
-      <div
-        v-if="$slots.default"
-        class="v-table-empty-state-slot"
-      >
-        <slot />
-      </div>
+        <p
+          v-if="description"
+          class="v-table-empty-state-description"
+        >
+          {{ description }}
+        </p>
+      </slot>
     </div>
   </div>
 </template>
@@ -84,9 +79,5 @@ defineProps<{
   color: var(--ui-foreground-secondary);
   text-align: center;
   max-width: 25rem;
-}
-
-.v-table-empty-state-slot {
-  margin-top: var(--ui-space-xs);
 }
 </style>

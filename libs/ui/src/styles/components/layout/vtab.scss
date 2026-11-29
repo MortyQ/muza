@@ -47,29 +47,32 @@
     cursor: not-allowed;
     pointer-events: none;
   }
+}
 
-  &__badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.125rem;
-    height: 1.125rem;
-    padding: 0 var(--ui-space-xs);
-    font-size: var(--ui-text-xs);
-    font-weight: var(--ui-weight-strong);
-    line-height: 1;
-    border-radius: var(--ui-radius-full);
-    background: color-mix(in oklch, var(--ui-foreground-muted) 12%, transparent);
-    color: var(--ui-foreground-muted);
-    transition:
-      background var(--ui-duration-instant) var(--ui-ease-out),
-      color var(--ui-duration-instant) var(--ui-ease-out);
-  }
+/* The count pill after a label. Formatted with formatNumber; 0 is shown. */
+.v-tab__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.125rem; /* literal: pill diameter */
+  height: 1.125rem; /* literal: pill diameter */
+  padding: 0 var(--ui-space-xs);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-strong);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--ui-radius-full);
+  background: color-mix(in oklch, var(--ui-foreground-muted) 12%, transparent);
+  color: var(--ui-foreground-muted);
+  transition:
+    background-color var(--ui-duration-instant) var(--ui-ease-out),
+    color var(--ui-duration-instant) var(--ui-ease-out);
+}
 
-  &--active &__badge {
-    background: color-mix(in oklch, var(--ui-primary) 12%, transparent);
-    color: var(--ui-primary);
-  }
+/* The current tab's count takes the accent with its tab (accent role 2: current state). */
+.v-tab-btn--active .v-tab__count {
+  background: color-mix(in oklch, var(--ui-primary) 12%, transparent);
+  color: var(--ui-primary);
 }
 
 .scrollbar-hide {
@@ -97,18 +100,30 @@
   align-items: center;
 }
 
+/* Same height and horizontal padding as a tab, so skeleton -> tabs shifts nothing. */
 .v-tab__loading {
   display: flex;
-  gap: var(--ui-space-xl);
-  padding: var(--ui-space-md) 0;
+  align-items: center;
+  gap: var(--ui-space-2xl);
+  height: var(--ui-control-h);
+  padding: 0 var(--ui-space-lg);
 }
 
+/* Text-line placeholders where the labels will be. */
 .v-tab__skeleton {
-  height: var(--ui-control-h);
-  width: 8rem;
-  border-radius: var(--ui-radius-lg);
+  height: 0.625rem; /* literal: text-line placeholder */
+  width: 5rem;
+  border-radius: var(--ui-radius-full);
   background: var(--ui-surface-raised);
   animation: v-tab-pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; /* literal: loop period */
+
+  &:nth-child(1) {
+    width: 4.5rem;
+  }
+
+  &:nth-child(2) {
+    width: 6rem;
+  }
 }
 
 .v-tab__list-wrapper {
@@ -146,8 +161,16 @@
 }
 
 .v-tab__right {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-md);
   flex-shrink: 0;
   margin-left: var(--ui-space-xl);
+}
+
+/* Collapses to nothing until a Teleport fills it, so an unused target adds no gap. */
+.v-tab__actions-target:empty {
+  display: none;
 }
 
 .v-tab__panel {
@@ -160,6 +183,21 @@
 .v-tab-content-wrapper {
   /* Was Tailwind's `pt-4` — 4 × the 0.25rem spacing step. */
   padding-top: var(--ui-space-xl);
+}
+
+/* The panel's empty area while loading. Fades in after a short delay, so a fast
+   load never flashes the loader. */
+.v-tab__panel-loading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 20rem; /* literal: room for VPageLoader's page illustration and its lines */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-tab__skeleton {
+    animation: none;
+  }
 }
 
 @keyframes v-tab-pulse {

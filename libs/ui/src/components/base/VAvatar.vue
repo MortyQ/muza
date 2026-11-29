@@ -9,6 +9,7 @@ const {
   shape = "circle",
   online = false,
   alt = "User avatar",
+  tone = undefined,
 } = defineProps<{
   /** User name, used for the initials fallback and the deterministic tone */
   name?: string
@@ -22,6 +23,11 @@ const {
   /** Show the online status dot */
   online?: boolean
   alt?: string
+  /**
+   * Picks one of the 8 initials tones (absolute value, truncated, modulo 8) instead of hashing
+   * `name`: for a list where neighbouring initials must differ, which a hash cannot promise.
+   */
+  tone?: number
 }>();
 
 const AVATAR_TONE_COUNT = 8;
@@ -46,8 +52,9 @@ const initials = computed(() => {
   return name.substring(0, 2).toUpperCase();
 });
 
-/** Stable per-name tone so the same user always gets the same colour */
+/** An explicit tone, or a stable per-name one so the same user always gets the same colour */
 const toneIndex = computed(() => {
+  if (tone !== undefined) return Math.abs(Math.trunc(tone)) % AVATAR_TONE_COUNT;
   if (!name) return null;
 
   let hash = 0;

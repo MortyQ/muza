@@ -1,0 +1,47 @@
+/* The name, its menu, and the size and type underneath. */
+
+.v-file-card__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-sm);
+  padding: var(--ui-space-md) var(--ui-space-md) var(--ui-space-md) var(--ui-space-lg);
+}
+
+.v-file-card__footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-xs);
+}
+
+.v-file-card__name {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--ui-text-base);
+  font-weight: var(--ui-weight-medium);
+  line-height: var(--ui-leading-base);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ui-foreground);
+}
+
+.v-file-card__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-xs);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-medium);
+  line-height: var(--ui-leading-xs);
+  color: var(--ui-foreground-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.v-file-card__meta-dot {
+  flex-shrink: 0;
+  width: 3px; /* literal: a separator dot */
+  height: 3px; /* literal: as above */
+  border-radius: var(--ui-radius-full);
+  background-color: currentcolor;
+}

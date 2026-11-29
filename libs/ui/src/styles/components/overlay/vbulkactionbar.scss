@@ -1,0 +1,133 @@
+/* A floating bar over the page while a selection is held. */
+
+.v-bulk-action-bar {
+  /* Centred and lifted above a table's footer, which it would otherwise cover. Centred with
+     margin-inline, so `transform` stays free for the enter and leave. */
+  position: fixed;
+  z-index: var(--v-bulk-action-bar-z);
+  right: 0;
+  bottom: 7.5rem; /* literal: clears VTable's pagination row */
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-lg);
+  width: max-content;
+  max-width: calc(100vw - var(--ui-space-3xl));
+  margin-inline: auto;
+  padding: var(--ui-space-md) var(--ui-space-xl);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-xl);
+  background-color: var(--ui-surface-overlay);
+  box-shadow: var(--ui-shadow-lg);
+  color: var(--ui-foreground);
+
+  &__count {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-md);
+  }
+
+  /* The count of what is selected: a selected state, so the accent is within its roles. */
+  &__badge {
+    padding: var(--ui-space-2xs) var(--ui-space-md);
+    border-radius: var(--ui-radius-full);
+    background-color: var(--ui-primary);
+    color: var(--ui-primary-foreground);
+    font-size: var(--ui-text-xs);
+    font-weight: var(--ui-weight-strong);
+    line-height: var(--ui-leading-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__label {
+    font-size: var(--ui-text-base);
+    line-height: var(--ui-leading-base);
+    color: var(--ui-foreground-secondary);
+  }
+
+  &__select-all {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ui-primary);
+    font-size: var(--ui-text-base);
+    font-weight: var(--ui-weight-medium);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+
+    &:focus-visible {
+      border-radius: var(--ui-radius-xs);
+      outline: 2px solid var(--ui-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  &__divider {
+    flex-shrink: 0;
+    width: 1px;
+    height: 1.25rem; /* literal: a separator a little shorter than the controls beside it */
+    background-color: var(--ui-border);
+  }
+
+  &__clear {
+    display: grid;
+    place-items: center;
+    padding: var(--ui-space-xs);
+    border: 0;
+    border-radius: var(--ui-radius);
+    background: none;
+    color: var(--ui-foreground-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--ui-duration-instant) var(--ui-ease-out),
+      color var(--ui-duration-instant) var(--ui-ease-out),
+      transform var(--ui-duration-fast) var(--ui-ease-out);
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ui-ring);
+      outline-offset: 1px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: var(--ui-surface-hover);
+        color: var(--ui-foreground);
+      }
+    }
+  }
+}
+
+/* Enter answers the click at once; leave is quicker, the user has already moved on. */
+.v-bulk-action-bar-enter-active {
+  transition:
+    opacity var(--ui-duration-overlay) var(--ui-ease-out),
+    transform var(--ui-duration-overlay) var(--ui-ease-out);
+}
+
+.v-bulk-action-bar-leave-active {
+  transition:
+    opacity var(--ui-duration-fast) var(--ui-ease-out),
+    transform var(--ui-duration-fast) var(--ui-ease-out);
+}
+
+.v-bulk-action-bar-enter-from,
+.v-bulk-action-bar-leave-to {
+  opacity: 0;
+  transform: translateY(var(--ui-space-md));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-bulk-action-bar-enter-from,
+  .v-bulk-action-bar-leave-to {
+    transform: none;
+  }
+
+  .v-bulk-action-bar__clear:active {
+    transform: none;
+  }
+}

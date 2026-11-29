@@ -4,6 +4,7 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  TABLE_FULLSCREEN_MODAL_ID,
   useTableFullScreen,
   type UseTableFullScreenOptions,
   type UseTableFullScreenReturn,
@@ -158,6 +159,21 @@ describe("useTableFullScreen", () => {
 
       api.toggle();
       expect(api.isFullscreen.value).toBe(false);
+    });
+  });
+
+  describe("TABLE_FULLSCREEN_MODAL_ID", () => {
+    it("reads the open panel's z-index without touching the registry", async () => {
+      const { api, wrapper } = host();
+      await open(api(), wrapper);
+
+      const registerer = useModalRegisterer();
+      const before = [...registerer.modals.value.keys()];
+      const zIndex = registerer.getZIndex.value(TABLE_FULLSCREEN_MODAL_ID);
+
+      expect(registerer.isOpen.value(TABLE_FULLSCREEN_MODAL_ID)).toBe(true);
+      expect(zIndex).toBe(api().zIndex.value);
+      expect([...registerer.modals.value.keys()]).toEqual(before);
     });
   });
 

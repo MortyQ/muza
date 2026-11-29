@@ -8,7 +8,9 @@
 
   width: 100%;
   position: relative;
-  box-shadow: var(--ui-shadow-lg);
+  // A table at rest is a card, so it takes the resting elevation; `-lg` is for
+  // what floats above it (menus, column dialogs, the export dropdown).
+  box-shadow: var(--ui-shadow-sm);
   border: 1px solid var(--ui-border-subtle);
   border-radius: var(--v-table-radius);
   background-color: var(--ui-surface);
@@ -89,6 +91,7 @@
   // Chrome 121+ and Firefox read `scrollbar-color`; Safari reads the
   // `::-webkit-scrollbar` rules, which Chrome ignores once the standard
   // property is set.
+  --v-table-scrollbar-thumb-visible: color-mix(in oklch, var(--ui-foreground-muted) 50%, transparent);
   --v-table-scrollbar-thumb: transparent;
 
   scrollbar-width: thin;
@@ -109,8 +112,16 @@
     border-radius: var(--ui-radius-xs);
   }
 
+  // A thumb under the pointer, or being dragged, stays visible on an idle table
+  // (Safari). Chrome and Firefox read `scrollbar-color`, which has no hover state;
+  // there a drag shows the thumb because it scrolls.
+  &::-webkit-scrollbar-thumb:hover,
+  &::-webkit-scrollbar-thumb:active {
+    background: var(--v-table-scrollbar-thumb-visible);
+  }
+
   &--scrolling {
-    --v-table-scrollbar-thumb: color-mix(in oklch, var(--ui-foreground-muted) 50%, transparent);
+    --v-table-scrollbar-thumb: var(--v-table-scrollbar-thumb-visible);
   }
 }
 

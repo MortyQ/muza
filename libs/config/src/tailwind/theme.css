@@ -262,6 +262,12 @@
     --overlay: oklch(0% 0 0 / 0.5);
     --scrim:   oklch(0% 0 0 / 0.25);
 
+    /* Media: controls drawn over a photo or a video. The photo does not change with the
+       theme, so neither does this pair: the same value sits in the dark block on purpose.
+       0.65 is the lightest slate wash that keeps the foreground at 4.5:1 over a white photo. */
+    --media-scrim:      oklch(20.8% 0.042 265.755 / 0.65); /* slate-900 #0f172a at 65% */
+    --media-foreground: oklch(98.4% 0.003 247.858); /* slate-50 #f8fafc */
+
     --success:             oklch(52.7% 0.137 150); /* green-700 #15803d */
     --success-hover:       oklch(44.8% 0.108 151); /* green-800 #166534 */
     --success-foreground:  oklch(100% 0 0); /* white #ffffff */
@@ -350,6 +356,12 @@
 
     --overlay: oklch(0% 0 0 / 0.65);
     --scrim:   oklch(0% 0 0 / 0.35);
+
+    /* Media: controls drawn over a photo or a video. The photo does not change with the
+       theme, so neither does this pair: the same value sits in the dark block on purpose (it equals the light block's).
+       0.65 is the lightest slate wash that keeps the foreground at 4.5:1 over a white photo. */
+    --media-scrim:      oklch(20.8% 0.042 265.755 / 0.65); /* slate-900 #0f172a at 65% */
+    --media-foreground: oklch(98.4% 0.003 247.858); /* slate-50 #f8fafc */
 
     --success:             oklch(80.0% 0.182 152); /* green-400 #4ade80 */
     --success-hover:       oklch(87.1% 0.136 154); /* green-300 #86efac */

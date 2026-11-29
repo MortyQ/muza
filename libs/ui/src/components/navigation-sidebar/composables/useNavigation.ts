@@ -12,6 +12,8 @@ interface RouteEntry {
   ancestorIds: string[]
   path?: string
   routeName?: string | symbol
+  matchNested?: boolean
+  activeOn?: string[]
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -30,7 +32,12 @@ function buildRouteLookup(
     const chain = [...ancestors, item.id];
 
     if (item.to) {
-      const entry: RouteEntry = { itemId: item.id, ancestorIds: chain };
+      const entry: RouteEntry = {
+        itemId: item.id,
+        ancestorIds: chain,
+        matchNested: item.matchNested,
+        activeOn: item.activeOn,
+      };
 
       if (typeof item.to === "string") {
         entry.path = item.to;
@@ -79,8 +86,12 @@ export function useNavigation(
   const _activePathIds = shallowRef<ReadonlySet<string>>(new Set<string>());
 
   watch(
-    () => ({ path: route.path, name: route.name }),
-    ({ path, name }) => {
+    () => ({
+      path: route.path,
+      name: route.name,
+      matchedNames: route.matched.map(record => record.name),
+    }),
+    ({ path, name, matchedNames }) => {
       let matched: RouteEntry | undefined;
 
       for (const entry of routeLookup.value) {
@@ -93,6 +104,16 @@ export function useNavigation(
           break;
         }
       }
+
+      // Opt-in items light up for any route nested under theirs; only after no exact match.
+      matched ??= routeLookup.value.find(entry =>
+        entry.matchNested === true
+        && entry.routeName !== undefined
+        && matchedNames.includes(entry.routeName));
+
+      // Last resort: items that name extra routes they stay lit on (a sibling details page).
+      matched ??= routeLookup.value.find(entry =>
+        entry.activeOn?.some(routeName => matchedNames.includes(routeName)) === true);
 
       if (matched) {
         _activeItemId.value = matched.itemId;
