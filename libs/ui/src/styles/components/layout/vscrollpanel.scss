@@ -3,11 +3,16 @@
   max-height: var(--v-scroll-panel-max-height, none);
   padding: var(--ui-space-md);
   border-radius: var(--ui-radius-xl);
-  /* A cut-out in the card it sits in: the page shows through, so the well is the page colour in
-     either theme, and a hairline ring draws its edge (inset, so it costs no layout). Never a drop
-     shadow: the content inside carries elevation of its own. */
-  background-color: var(--ui-background);
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ui-border) 70%, transparent);
+  /* A hollow pressed into the card it sits in: the colour of the frame the navigation stands on,
+     a hairline ring for the edge, and a soft inner shadow under the top lip (lighter along the
+     bottom) so it reads as a recess. The shadow takes --ui-scrim, so it deepens in the dark
+     theme where black-on-dark would otherwise vanish. Inset throughout: no layout cost, and
+     never a drop shadow, since the content inside carries its own elevation. */
+  background-color: var(--ui-surface-sunken);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklch, var(--ui-border) 70%, transparent),
+    inset 0 3px 8px -2px color-mix(in oklch, var(--ui-scrim) 60%, transparent),
+    inset 0 -2px 6px -2px color-mix(in oklch, var(--ui-scrim) 30%, transparent); /* literal: a well's inner depth is not an elevation */
 }
 
 .v-scroll-panel__copy {
