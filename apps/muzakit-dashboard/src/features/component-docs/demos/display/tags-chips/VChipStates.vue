@@ -10,42 +10,25 @@ const selectedTags = ref<string[]>(["vue"]);
 <template>
   <div class="flex flex-wrap items-center gap-3">
     <VChip
-      color="primary"
-      label="Filled"
-      variant="filled"
-    />
-    <VChip
-      color="success"
-      label="Soft"
-      variant="soft"
-    />
-    <VChip
-      color="danger"
-      label="Outlined"
-      variant="outlined"
-    />
-    <VChip
-      color="warning"
-      icon="lucide:zap"
-      label="With icon"
-    />
-    <VChip
-      badge="New"
-      color="info"
-      label="With badge"
-    />
-    <VChip
-      closable
-      label="Closable"
+      active
+      label="Selected"
     />
     <VChip
       disabled
       label="Disabled"
     />
+    <VChip
+      closable
+      label="Closable"
+    />
   </div>
+  <p class="text-xs text-foreground-muted">
+    <code>active</code> shows the selected look for a chip that is not bound with
+    <code>v-model</code>.
+  </p>
 
   <p class="text-xs text-foreground-muted">
-    Single select — model: <code>{{ selectedChip ?? "null" }}</code>
+    Single select, model: <code>{{ selectedChip ?? "null" }}</code>
   </p>
   <div class="flex flex-wrap items-center gap-3">
     <VChip
@@ -66,7 +49,7 @@ const selectedTags = ref<string[]>(["vue"]);
   </div>
 
   <p class="text-xs text-foreground-muted">
-    Multi select — model: <code>{{ selectedTags.join(", ") || "empty" }}</code>
+    Multiple select, model: <code>{{ selectedTags.join(", ") || "empty" }}</code>
   </p>
   <div class="flex flex-wrap items-center gap-3">
     <VChip

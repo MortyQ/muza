@@ -15,14 +15,8 @@ const progress = ref(42);
           step="Uploading listings"
         />
         <VProgressBar
-          :percentage="100"
-          step="Images"
-          size="sm"
-        />
-        <VProgressBar
           :percentage="progress / 2"
           :show-percentage="false"
-          size="lg"
         />
       </div>
     </VCard>
@@ -38,4 +32,8 @@ const progress = ref(42);
       />
     </div>
   </div>
+  <p class="text-xs text-foreground-muted">
+    The bar moves when its value changes. <code>step</code> names what is happening, and
+    <code>showPercentage</code> turns the figure off.
+  </p>
 </template>

@@ -1,6 +1,11 @@
 import { ACTION_MENU_TEMPLATES } from "./pages/actions/actionMenu";
 import { BUTTONS_TEMPLATES } from "./pages/actions/buttons";
 import { COPY_BUTTON_TEMPLATES } from "./pages/actions/copyButton";
+import { AVATAR_TEMPLATES } from "./pages/display/avatar";
+import { ICONS_TEMPLATES } from "./pages/display/icons";
+import { PROGRESS_TEMPLATES } from "./pages/display/progress";
+import { STATS_COUNTS_TEMPLATES } from "./pages/display/statsCounts";
+import { TAGS_CHIPS_TEMPLATES } from "./pages/display/tagsChips";
 import { BULK_INPUT_TEMPLATES } from "./pages/form-controls/bulkInput";
 import { DATE_PICKER_TEMPLATES } from "./pages/form-controls/datePicker";
 import { FILE_UPLOAD_TEMPLATES } from "./pages/form-controls/fileUpload";
@@ -9,8 +14,7 @@ import { SELECT_TEMPLATES } from "./pages/form-controls/select";
 import { TEXT_INPUT_TEMPLATES } from "./pages/form-controls/textInput";
 import { TOGGLES_TEMPLATES } from "./pages/form-controls/toggles";
 import {
-  COLLAPSE_TEMPLATES, DATE_TEMPLATES, ICON_TEMPLATES, METER_TEMPLATES, THEME_SWITCHER_TEMPLATES,
-  TOAST_TEMPLATES,
+  COLLAPSE_TEMPLATES, THEME_SWITCHER_TEMPLATES, TOAST_TEMPLATES,
 } from "./pages/pending";
 import type { DocsFamily, DocsSection } from "./types";
 
@@ -102,33 +106,31 @@ export const DOCS_FAMILIES: DocsFamily[] = [
         id: "tags-chips",
         title: "Tags & chips",
         intro: "Status and category labels, and chips that can be selected.",
-        sections: ["vtag", "vchip"],
+        templates: TAGS_CHIPS_TEMPLATES,
       },
       {
         id: "avatar",
         title: "Avatar",
         intro: "A person or entity as initials or a picture.",
-        sections: ["vavatar"],
+        templates: AVATAR_TEMPLATES,
       },
       {
         id: "stats-counts",
         title: "Stats & counts",
         intro: "Headline figures, rolling counts and timestamps.",
-        templates: DATE_TEMPLATES,
-        sections: ["vstat"],
+        templates: STATS_COUNTS_TEMPLATES,
       },
       {
         id: "progress",
         title: "Progress",
         intro: "How far a task is, and where a measurement sits against a threshold.",
-        templates: METER_TEMPLATES,
-        sections: ["vprogressbar"],
+        templates: PROGRESS_TEMPLATES,
       },
       {
         id: "icons",
         title: "Icons",
         intro: "Lucide icons by name.",
-        templates: ICON_TEMPLATES,
+        templates: ICONS_TEMPLATES,
       },
     ],
   },
@@ -320,46 +322,16 @@ export const DOCS_FAMILIES: DocsFamily[] = [
 
 export const DOCS_SECTIONS: DocsSection[] = [
   {
-    id: "vavatar",
-    name: "VAvatar",
-    summary: "A person or entity as initials or a picture, with sizes, shapes, an online dot and a tone derived from the name.",
-    demo: () => import("./demos/display/avatar/VAvatarDemo.vue"),
-  },
-  {
-    id: "vchip",
-    name: "VChip",
-    summary: "A compact label that can be filled, soft or outlined, and selected singly or in groups through v-model.",
-    demo: () => import("./demos/display/tags-chips/VChipDemo.vue"),
-  },
-  {
-    id: "vtag",
-    name: "VTag",
-    summary: "A status or category label; any design-system token can drive its colour.",
-    demo: () => import("./demos/display/tags-chips/VTagDemo.vue"),
-  },
-  {
     id: "vfilterpopover",
     name: "VFilterPopover",
     summary: "A popover of segmented filter groups that reports the active ones as chips.",
     demo: () => import("./demos/form-controls/select/VFilterPopoverDemo.vue"),
   },
   {
-    id: "vstat",
-    name: "VStat · VCount · VSkeleton",
-    summary: "A headline figure with a rolling count and a skeleton that keeps its layout while loading.",
-    demo: () => import("./demos/display/stats-counts/VStatDemo.vue"),
-  },
-  {
     id: "vemptystate",
     name: "VEmptyState",
     summary: "The message shown where there is nothing to display yet, with an optional action.",
     demo: () => import("./demos/feedback/empty-state/VEmptyStateDemo.vue"),
-  },
-  {
-    id: "vprogressbar",
-    name: "VProgressBar",
-    summary: "A bare bar that moves when its value changes and turns green at 100%.",
-    demo: () => import("./demos/display/progress/VProgressBarDemo.vue"),
   },
   {
     id: "vloader",

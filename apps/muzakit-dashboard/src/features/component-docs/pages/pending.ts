@@ -1,25 +1,10 @@
-import { VCollapse, VDate, VIcon, VMeter, VThemeSwitcher, VToaster } from "@muzakit/ui";
+import { VCollapse, VThemeSwitcher, VToaster } from "@muzakit/ui";
 
 import type { DocsTemplate } from "../types";
 import { defineKeyProps } from "../utils/defineKeyProps";
 
 // Components that had no demo before the guide was regrouped, on pages of families that are not
 // yet written to the template: a header, the "coming" note and the key props.
-
-export const ICON_TEMPLATES: DocsTemplate[] = [
-  {
-    component: "VIcon",
-    purpose: "A lucide icon by name, sized and tinted from its surroundings.",
-    importLine: "import { VIcon } from \"@muzakit/ui\";",
-    coming: true,
-    props: defineKeyProps(VIcon, [
-      { name: "icon", type: "string", default: "\"\"", description: "A lucide icon name, such as \"lucide:copy\"." },
-      { name: "size", type: "string | number", default: "16", description: "The size in px." },
-      { name: "color", type: "string", description: "Any CSS colour value. Omitted, the icon inherits the text colour." },
-      { name: "loading", type: "boolean", default: "false", description: "Swaps the icon for a spinning loader." },
-    ]),
-  },
-];
 
 export const TOAST_TEMPLATES: DocsTemplate[] = [
   {
@@ -28,37 +13,6 @@ export const TOAST_TEMPLATES: DocsTemplate[] = [
     importLine: "import { VToaster, useToast } from \"@muzakit/ui\";",
     coming: true,
     props: defineKeyProps(VToaster, []),
-  },
-];
-
-export const METER_TEMPLATES: DocsTemplate[] = [
-  {
-    component: "VMeter",
-    purpose: "A measurement read against a threshold: a floor to reach or a ceiling to stay under.",
-    importLine: "import { VMeter } from \"@muzakit/ui\";",
-    coming: true,
-    props: defineKeyProps(VMeter, [
-      { name: "value", type: "number | null", description: "The measurement. `null` means it could not be measured." },
-      { name: "max", type: "number", description: "The threshold the value is read against." },
-      { name: "goal", type: "\"reach\" | \"stay-under\"", default: "\"reach\"", description: "Which side of the threshold is the good one." },
-      { name: "label", type: "string", description: "The text beside the bar. Defaults to \"value / max\"." },
-      { name: "hint", type: "string", description: "A tooltip on the label." },
-      { name: "pending", type: "boolean", default: "false", description: "A measurement is in flight." },
-      { name: "size", type: "\"sm\" | \"md\"", default: "\"sm\"", description: "The bar's size." },
-    ]),
-  },
-];
-
-export const DATE_TEMPLATES: DocsTemplate[] = [
-  {
-    component: "VDate",
-    purpose: "A timestamp in the reader's own zone, with the UTC original on hover.",
-    importLine: "import { VDate } from \"@muzakit/ui\";",
-    coming: true,
-    props: defineKeyProps(VDate, [
-      { name: "value", type: "string | null", default: "null", description: "An ISO 8601 string. `null` shows an em dash." },
-      { name: "format", type: "string", default: "\"MM/dd/yyyy, h:mm a\"", description: "A luxon format string." },
-    ]),
   },
 ];
 
