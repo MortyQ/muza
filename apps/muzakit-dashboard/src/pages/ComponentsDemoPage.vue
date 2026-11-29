@@ -633,15 +633,17 @@ const onWorkspaceSelect = (sectionId: string, itemId: string): void => {
       <h2 class="components-demo__title">
         VScrollPanel
       </h2>
-      <VScrollPanel max-height="140px">
-        <p
-          v-for="n in 12"
-          :key="n"
-          class="components-demo__desc"
-        >
-          Scrollable line {{ n }}
-        </p>
-      </VScrollPanel>
+      <VCard title="Inside a card">
+        <VScrollPanel max-height="140px">
+          <p
+            v-for="n in 12"
+            :key="n"
+            class="components-demo__desc"
+          >
+            Scrollable line {{ n }}
+          </p>
+        </VScrollPanel>
+      </VCard>
     </section>
 
     <!-- ── VWorkspaceContext ── -->

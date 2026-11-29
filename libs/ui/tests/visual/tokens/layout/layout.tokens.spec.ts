@@ -125,11 +125,13 @@ describe.each(THEME_CASES)("layout tokens — %s theme", (theme) => {
   });
 
   describe("VScrollPanel", () => {
-    it("scrolls vertically and draws its well with a fill, not a shadow", async () => {
+    it("scrolls vertically and draws its well with a fill and a hairline ring, not a shadow", async () => {
       const el = await mountIt(VScrollPanel, {});
       const style = getComputedStyle(el);
       expect(style.overflowY).toBe("auto");
-      expect(style.boxShadow).toBe("none");
+      // One inset ring with no blur: an edge, not an elevation.
+      expect(style.boxShadow).toMatch(/ 0px 0px 0px 1px inset$/);
+      expect(style.boxShadow.split("inset").length).toBe(2);
       expect(style.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
     });
 

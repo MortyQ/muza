@@ -3,11 +3,11 @@
   max-height: var(--v-scroll-panel-max-height, none);
   padding: var(--ui-space-md);
   border-radius: var(--ui-radius-xl);
-  /* The depth is drawn inward, never as a drop shadow: this is a well, and its
-     content — cards, list rows — carries elevation of its own. A container that
-     also casts a shadow puts two competing light sources in one component. */
-  background-color: color-mix(in oklch, var(--ui-surface-hover) 60%, transparent);
-  box-shadow: none;
+  /* A cut-out in the card it sits in: the page shows through, so the well is the page colour in
+     either theme, and a hairline ring draws its edge (inset, so it costs no layout). Never a drop
+     shadow: the content inside carries elevation of its own. */
+  background-color: var(--ui-background);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ui-border) 70%, transparent);
 }
 
 .v-scroll-panel__copy {
