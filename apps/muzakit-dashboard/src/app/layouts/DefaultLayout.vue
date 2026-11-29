@@ -60,7 +60,7 @@ const contentMargin = computed(() => ({
 
     <div
       :class="contentMargin"
-      class="flex-1 flex flex-col transition-all duration-300
+      class="flex-1 min-w-0 flex flex-col transition-all duration-300
       overflow-x-clip rounded-xl shadow-lg bg-background"
     >
       <header

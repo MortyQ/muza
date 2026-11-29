@@ -13,5 +13,24 @@ import { VButton, VTooltip } from "@muzakit/ui";
         variant="neutral"
       />
     </VTooltip>
+    <VTooltip
+      placement="right"
+      text="On the right, the default"
+    >
+      <VButton
+        text="Right"
+        variant="neutral"
+      />
+    </VTooltip>
+    <VTooltip
+      :allow-html="true"
+      placement="bottom"
+      text="<b>HTML</b> with <em>markup</em>"
+    >
+      <VButton
+        text="HTML"
+        variant="neutral"
+      />
+    </VTooltip>
   </div>
 </template>

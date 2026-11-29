@@ -5,7 +5,10 @@ import { useModal, VButton, VDrawer, VInput } from "@muzakit/ui";
 
 const DRAWER_ID = "field-additions-demo-drawer";
 
+const LEFT_DRAWER_ID = "field-additions-demo-drawer-left";
+
 const { open: openDrawer } = useModal(DRAWER_ID, false);
+const { open: openLeftDrawer } = useModal(LEFT_DRAWER_ID, false);
 
 const search = ref("");
 </script>
@@ -17,7 +20,23 @@ const search = ref("");
       variant="neutral"
       @click="openDrawer"
     />
+    <VButton
+      text="Left drawer"
+      variant="neutral"
+      @click="openLeftDrawer"
+    />
   </div>
+
+  <VDrawer
+    :id="LEFT_DRAWER_ID"
+    position="left"
+    title="Filters"
+    width="sm"
+  >
+    <p class="text-base text-foreground-secondary">
+      A narrow left drawer, for navigation or filters.
+    </p>
+  </VDrawer>
 
   <VDrawer
     :id="DRAWER_ID"
